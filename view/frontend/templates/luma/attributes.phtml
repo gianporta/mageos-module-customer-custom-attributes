@@ -33,8 +33,8 @@ if ($entity === 'address') {
 <?php if ($fields): ?>
     <fieldset class="fieldset mageos-cca-attributes mageos-cca-<?= $escaper->escapeHtmlAttr($entity) ?>-attributes">
         <?php foreach ($fields as $field): ?>
-            <?= $block->setData('field', $field)->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/field.phtml')) ?>
+            <?= /* @noEscape */ $block->setData('field', $field)->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/field.phtml')) ?>
         <?php endforeach; ?>
     </fieldset>
-    <?= $block->setData('visibility', $viewModel->getVisibilityConfig($entity, $fields))->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/visibility.phtml')) ?>
+    <?= /* @noEscape */ $block->setData('visibility', $viewModel->getVisibilityConfig($entity, $fields))->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/visibility.phtml')) ?>
 <?php endif; ?>

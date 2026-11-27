@@ -11,6 +11,7 @@ use MageOS\CustomerCustomAttributes\Service\EntityDefinitions;
 use MageOS\CustomerCustomAttributes\Service\LumaCheckoutFieldBuilder;
 use MageOS\CustomerCustomAttributes\ViewModel\FormAttributes;
 use Magento\Checkout\Block\Checkout\LayoutProcessor;
+use Magento\Checkout\Model\Session as CheckoutSession;
 
 /**
  * Luma checkout (Knockout): core's layout processor leaves user-defined address attributes out of the address forms.
@@ -34,7 +35,8 @@ class LumaCheckoutAddressFields
 
     public function __construct(
         private readonly FormAttributes $formAttributes,
-        private readonly LumaCheckoutFieldBuilder $fieldBuilder
+        private readonly LumaCheckoutFieldBuilder $fieldBuilder,
+        private readonly CheckoutSession $checkoutSession
     ) {
     }
 
@@ -74,7 +76,10 @@ class LumaCheckoutAddressFields
         if ($fieldsets !== []) {
             // labels and option labels for the address cards and summaries (js/checkout/address-renderer-mixin)
             $jsLayout['components']['checkoutProvider']['mageosCcaAttributes'] = $this->fieldBuilder->describe($fields);
-            $visibility = $this->formAttributes->getVisibilityConfig('address', $fields);
+            // the quote's group, as the server uses it when the order is placed (NOT LOGGED IN for a guest), and as the
+            // Hyvä Checkout script does (ViewModel\HyvaCheckoutVisibility)
+            $groupId = (int) $this->checkoutSession->getQuote()->getCustomerGroupId();
+            $visibility = $this->formAttributes->getVisibilityConfig('address', $fields, $groupId);
             if (!empty($visibility['rules']) || !empty((array) $visibility['restrictions'])) {
                 $jsLayout['components']['checkout']['children']['mageos-cca-visibility'] = [
                     'component' => self::VISIBILITY_COMPONENT,

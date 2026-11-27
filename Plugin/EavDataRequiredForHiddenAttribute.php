@@ -10,6 +10,7 @@ namespace MageOS\CustomerCustomAttributes\Plugin;
 use MageOS\CustomerCustomAttributes\Model\AddressAttributeProvider;
 use MageOS\CustomerCustomAttributes\Model\CustomerAttributeProvider;
 use MageOS\CustomerCustomAttributes\Model\Dependency\VisibilityService;
+use MageOS\CustomerCustomAttributes\Model\Attribute\RequiredFlag;
 use MageOS\CustomerCustomAttributes\Service\EntityDefinitions;
 use MageOS\CustomerCustomAttributes\Service\ValueNormalizer;
 use Magento\Eav\Model\Attribute\Data\AbstractData;
@@ -52,12 +53,11 @@ class EavDataRequiredForHiddenAttribute
             return $proceed($value);
         }
 
-        $required = $attribute->getIsRequired();
-        $attribute->setIsRequired(false);
+        $saved = RequiredFlag::relax($attribute);
         try {
             return $proceed($value);
         } finally {
-            $attribute->setIsRequired($required);
+            RequiredFlag::restore($attribute, $saved);
         }
     }
 

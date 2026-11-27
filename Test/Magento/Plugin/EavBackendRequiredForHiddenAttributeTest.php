@@ -43,10 +43,16 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
         );
     }
 
-    private function customer(?string $value): Customer
+    private function customer(?string $value, array $flags = ['is_required' => 1]): Customer
     {
-        // the attribute object core's validator reads; DataObject keeps is_required like the real attribute
-        $this->resourceAttribute = new DataObject(['is_required' => true]);
+        // the attribute object core's validator reads; Eav\Model\Attribute reads scope_is_required (the website's
+        // override) before is_required
+        $this->resourceAttribute = new class ($flags) extends DataObject {
+            public function getIsRequired()
+            {
+                return $this->getData('scope_is_required') ?? $this->getData('is_required');
+            }
+        };
         $resource = $this->createStub(CustomerResource::class);
         $resource->method('getAttribute')->willReturn($this->resourceAttribute);
         $customer = $this->createStub(Customer::class);
@@ -70,8 +76,27 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
         );
 
         self::assertTrue($result);
+        self::assertSame(0, $requiredDuringValidation);
+        self::assertSame(1, $this->resourceAttribute->getIsRequired(), 'restored afterwards');
+    }
+
+    public function testAWebsiteOverrideIsRelaxedAndBothFlagsComeBackAsTheyWere(): void
+    {
+        // optional by default, required on this website
+        $customer = $this->customer(null, ['is_required' => 0, 'scope_is_required' => 1]);
+        $requiredDuringValidation = null;
+        $this->plugin([])->aroundIsValid(
+            $this->createStub(Backend::class),
+            function () use (&$requiredDuringValidation) {
+                $requiredDuringValidation = (bool) $this->resourceAttribute->getIsRequired();
+                return true;
+            },
+            $customer
+        );
+
         self::assertFalse($requiredDuringValidation);
-        self::assertTrue($this->resourceAttribute->getIsRequired(), 'restored afterwards');
+        self::assertSame(0, $this->resourceAttribute->getData('is_required'));
+        self::assertSame(1, $this->resourceAttribute->getData('scope_is_required'));
     }
 
     public function testAVisibleAttributeStaysRequired(): void
@@ -87,7 +112,7 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
             $customer
         );
 
-        self::assertTrue($requiredDuringValidation);
+        self::assertSame(1, $requiredDuringValidation);
     }
 
     public function testAHiddenAttributeWithAValueIsLeftToCore(): void
@@ -103,7 +128,7 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
             $customer
         );
 
-        self::assertTrue($requiredDuringValidation);
+        self::assertSame(1, $requiredDuringValidation);
     }
 
     public function testRestoredWhenCoreThrows(): void
@@ -117,7 +142,7 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
             );
             self::fail('the exception is passed on');
         } catch (\RuntimeException) {
-            self::assertTrue($this->resourceAttribute->getIsRequired());
+            self::assertSame(1, $this->resourceAttribute->getIsRequired());
         }
     }
 

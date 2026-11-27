@@ -10,6 +10,7 @@ namespace MageOS\CustomerCustomAttributes\Plugin;
 use MageOS\CustomerCustomAttributes\Model\AddressAttributeProvider;
 use MageOS\CustomerCustomAttributes\Model\CustomerAttributeProvider;
 use MageOS\CustomerCustomAttributes\Model\Dependency\VisibilityService;
+use MageOS\CustomerCustomAttributes\Model\Attribute\RequiredFlag;
 use MageOS\CustomerCustomAttributes\Service\EntityDefinitions;
 use MageOS\CustomerCustomAttributes\Service\ValueNormalizer;
 use Magento\Customer\Model\Address;
@@ -37,14 +38,13 @@ class EavBackendRequiredForHiddenAttribute
     {
         $relaxed = [];
         foreach ($this->hiddenRequired($entity) as $attribute) {
-            $attribute->setIsRequired(false);
-            $relaxed[] = $attribute;
+            $relaxed[] = [$attribute, RequiredFlag::relax($attribute)];
         }
         try {
             return $proceed($entity);
         } finally {
-            foreach ($relaxed as $attribute) {
-                $attribute->setIsRequired(true);
+            foreach ($relaxed as [$attribute, $saved]) {
+                RequiredFlag::restore($attribute, $saved);
             }
         }
     }

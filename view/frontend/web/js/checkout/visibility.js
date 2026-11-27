@@ -39,15 +39,24 @@ define([
          */
         watchFieldset: function (fieldset) {
             var fields = {},
+                waiting = this.codes.length,
                 self = this;
 
             this.codes.forEach(function (code) {
                 registry.get(fieldset + '.' + code, function (field) {
                     fields[code] = field;
                     field.value.subscribe(function () {
-                        self.apply(fields);
+                        if (!waiting) {
+                            self.apply(fields);
+                        }
                     });
-                    self.apply(fields);
+                    waiting--;
+
+                    // only once every field of the form is there: a parent registered later must not hide (and empty)
+                    // a dependent field with a default value
+                    if (!waiting) {
+                        self.apply(fields);
+                    }
                 });
             });
         },

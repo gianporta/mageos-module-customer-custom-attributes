@@ -161,11 +161,12 @@ class FormAttributes implements ArgumentInterface
      *
      * @param string $entity "customer" or "address"
      * @param list<array{code: string}> $fields the fields of the form (see getAddressFields / getCustomerFields)
+     * @param int|null $groupId the customer group to apply; null: the logged-in customer's, else the default group of new accounts
      * @return array{codes: string[], rules: list<array{parent: string, option: string, dependent: string}>, restrictions: object, groupId: int|null}
      */
-    public function getVisibilityConfig(string $entity, array $fields): array
+    public function getVisibilityConfig(string $entity, array $fields, ?int $groupId = null): array
     {
-        $groupId = $this->customerSession->isLoggedIn()
+        $groupId ??= $this->customerSession->isLoggedIn()
             ? (int) $this->customerSession->getCustomerGroupId()
             : (int) $this->scopeConfig->getValue('customer/create_account/default_group', ScopeInterface::SCOPE_STORE);
         return [
