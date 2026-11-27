@@ -82,6 +82,10 @@
     <type name="Magento\Eav\Model\Attribute\Data\AbstractData">
         <plugin name="mageos_cca_hidden_required" type="MageOS\CustomerCustomAttributes\Plugin\EavDataRequiredForHiddenAttribute"/>
     </type>
+    <!-- The same for core's backend validation of a whole customer or address (AccountManagement::validate(), run by the Luma checkout) -->
+    <type name="Magento\Eav\Model\Validator\Attribute\Backend">
+        <plugin name="mageos_cca_hidden_required_backend" type="MageOS\CustomerCustomAttributes\Plugin\EavBackendRequiredForHiddenAttribute"/>
+    </type>
 
     <!-- A saved address that lacks a required attribute: say which one, instead of core's bare attribute name -->
     <type name="Magento\Quote\Model\CustomerManagement">
