@@ -5,6 +5,14 @@ and the module uses [Semantic Versioning](https://semver.org/).
 
 For what the module does, see the [user guide](docs/guide/README.md).
 
+## [Unreleased]
+
+### Fixed
+- Dates typed in the storefront account forms were not saved in locales whose short date format is not ISO (it_IT and others):
+  core's date filter cannot read the YYYY-MM-DD value of a native date input.
+- A dropdown hidden by a rule in the storefront account forms was saved as 0 (core puts false into form fields that were not sent),
+  which then showed up as "Label: 0" in the address text; a stored value of a hidden field was overwritten the same way.
+
 ## [0.1.0] - 2026-11-23
 
 Initial version.
