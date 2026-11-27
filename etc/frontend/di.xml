@@ -13,4 +13,8 @@
     <type name="Magento\Customer\Api\AddressRepositoryInterface">
         <plugin name="mageos_cca_storefront_form_hidden_values" type="MageOS\CustomerCustomAttributes\Plugin\StorefrontFormHiddenValues"/>
     </type>
+    <!-- Native date inputs send YYYY-MM-DD, which core's locale date filter cannot read (it_IT and other locales) -->
+    <type name="Magento\Customer\Model\Metadata\Form\Date">
+        <plugin name="mageos_cca_storefront_iso_date" type="MageOS\CustomerCustomAttributes\Plugin\StorefrontIsoDateFilter"/>
+    </type>
 </config>
