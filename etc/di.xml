@@ -32,7 +32,7 @@
                 type="MageOS\CustomerCustomAttributes\Plugin\QuoteAddressCustomerAddressConversion"/>
     </type>
 
-    <!-- Hyvä Checkout: user-defined address attributes follow the "Hyvä Checkout Address Forms" option -->
+    <!-- Hyvä Checkout: user-defined address attributes follow the "Checkout Address Forms" option -->
     <type name="Hyva\Checkout\Model\Form\AddressAttributeFormFilter">
         <plugin name="mageos_cca_hyva_checkout_address_attributes"
                 type="MageOS\CustomerCustomAttributes\Plugin\HyvaCheckoutAddressAttributeFilter"/>

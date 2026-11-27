@@ -17,4 +17,12 @@
     <type name="Magento\Customer\Model\Metadata\Form\Date">
         <plugin name="mageos_cca_storefront_iso_date" type="MageOS\CustomerCustomAttributes\Plugin\StorefrontIsoDateFilter"/>
     </type>
+    <!-- Luma checkout: the custom address attributes of the checkout address forms in the shipping and billing forms -->
+    <type name="Magento\Checkout\Block\Checkout\LayoutProcessor">
+        <plugin name="mageos_cca_luma_checkout_address_fields" type="MageOS\CustomerCustomAttributes\Plugin\LumaCheckoutAddressFields"/>
+    </type>
+    <!-- Luma Add/Edit Address form: its template prints no child blocks, the custom address attributes go before the buttons -->
+    <type name="Magento\Customer\Block\Address\Edit">
+        <plugin name="mageos_cca_luma_address_edit_fields" type="MageOS\CustomerCustomAttributes\Plugin\LumaAddressEditFields"/>
+    </type>
 </config>

@@ -8,6 +8,8 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
+        <!-- The Luma block of this page (layout without the hyva_ prefix) is not used: the fields go into Hyvä's own container below -->
+        <referenceBlock name="mageos.cca.luma.customer.attributes" remove="true"/>
         <referenceContainer name="fieldset.create.info.additional">
             <block class="Magento\Framework\View\Element\Template" name="mageos.cca.customer.attributes"
                    template="MageOS_CustomerCustomAttributes::customer/custom-attributes.phtml">

@@ -54,7 +54,7 @@ class EntityDefinitions
             'optional_forms' => [
                 'customer_register_address' => 'Registration Address Form',
                 'customer_address_edit' => 'Address Book (Customer Account)',
-                self::FORM_HYVA_CHECKOUT => 'Hyvä Checkout Address Forms',
+                self::FORM_HYVA_CHECKOUT => 'Checkout Address Forms (Hyvä Checkout and Luma)',
                 self::FORM_ADDRESS_TEXT => 'Address Text (checkout cards, account, order pages, emails, admin views)',
             ],
         ],

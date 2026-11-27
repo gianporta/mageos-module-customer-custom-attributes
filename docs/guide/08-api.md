@@ -27,7 +27,7 @@ Send the values as `custom_attributes` on the shipping and billing address of th
 Formats: see [value formats](07-orders-and-data.md#value-formats). The values are stored on the quote address and copied to the order.
 Invalid values (too short, unknown option, missing required value, wrong type) make placing the order fail with a 400 error.
 Core wraps some validation messages into a generic text. Values of attributes hidden by a rule or customer group are dropped, as
-in the browser. Only the attributes ticked for "Hyvä Checkout Address Forms" and enabled for the website are accepted: a value for
+in the browser. Only the attributes ticked for "Checkout Address Forms" and enabled for the website are accepted: a value for
 any other attribute (one shown only in the admin or the address book, or disabled) is dropped when the order is placed, so a
 customer cannot set it. The same applies to the values a saved address brings along.
 

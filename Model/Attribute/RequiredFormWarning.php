@@ -63,7 +63,7 @@ class RequiredFormWarning
             return;
         }
         $this->messageManager->addWarningMessage(__(
-            'The attribute "%1" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to "Hyvä Checkout Address Forms" or make it optional.',
+            'The attribute "%1" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to "Checkout Address Forms" or make it optional.',
             $label !== '' ? $label : $attribute->getAttributeCode()
         ));
     }

@@ -67,7 +67,7 @@ snapshot, a customer's stored values or a quote's values as JSON; use it after e
 ### Test attributes
 
 Create these in the admin (Stores → Attributes → Customer Address Attributes), assigned to "Registration Address Form",
-"Address Book (Customer Account)", "Hyvä Checkout Address Forms" and "Address Text":
+"Address Book (Customer Account)", "Checkout Address Forms" and "Address Text":
 
 | Code | Input | Required | Notes |
 |---|---|---|---|
@@ -264,7 +264,7 @@ Attributes made by a data patch with a source model of their own (here Magento's
 ### DSP. Display and account forms
 | ID | Test | Expected | Status |
 |---|---|---|---|
-| DSP1 | Show in Forms lists four options; unticking "Hyvä Checkout Address Forms" removes the field from checkout | yes | ✅ · automated: playwright/tests/dsp-address-text.spec.ts |
+| DSP1 | Show in Forms lists four options; unticking "Checkout Address Forms" removes the field from checkout | yes | ✅ · automated: playwright/tests/dsp-address-text.spec.ts |
 | DSP2 | Address text on checkout saved-address cards, account dashboard, customer order page, admin order, invoice, shipment | custom lines after the standard lines | ✅ · automated: playwright/tests/dsp-address-text.spec.ts (customer order page, admin order, invoice, shipment, account dashboard, address book), playwright/tests/rad4-saved-address-groups-checkout.spec.ts (checkout saved-address card) |
 | DSP3 | Order text after renaming the attribute | snapshot label and value | ✅ (deleted attribute in unit logic) · automated: playwright/tests/cus7-order-survives-attribute-changes.spec.ts |
 | DSP4 | "Address Text" off | line hidden for customer addresses | ✅ · automated: playwright/tests/dsp-address-text.spec.ts (saved addresses and the order address text) |
@@ -324,7 +324,7 @@ Attributes made by a data patch with a source model of their own (here Magento's
 | VAL3 | Valid values | placed | ✅ · automated: api.php (valid values of every kind accepted, on the order) |
 | VAL4 | Admin Edit Order Address with invalid values | not saved, message | ✅ (script) · automated in the browser: playwright/tests/val4-edit-order-address.spec.ts (the form refuses, the server refuses when the browser check is bypassed, nothing saved; a valid value is saved) |
 | VAL5 | Rejection message on the Hyvä Checkout page | readable, values kept | ✅ automated: playwright/tests/val5-rejection-message-checkout.spec.ts (a text longer than its rule, sent past the browser's checks: a message at the top of the page and one at the field naming the attribute and the limit; typed values, shipping and payment choice kept; the corrected order is placed. The top message is core's "Please shorten your address..." and does not name the attribute) |
-| VAL6 | Required attribute only in the address book form | core blocks the checkout (the Hyvä Checkout form does not show it); the admin warns on the attribute's edit page; adding it to "Hyvä Checkout Address Forms" fixes it | ✅ automated: playwright/tests/val6-required-address-book-only.spec.ts |
+| VAL6 | Required attribute only in the address book form | core blocks the checkout (the Hyvä Checkout form does not show it); the admin warns on the attribute's edit page; adding it to "Checkout Address Forms" fixes it | ✅ automated: playwright/tests/val6-required-address-book-only.spec.ts |
 | VAL7 | Virtual cart: shipping values not validated | placed | ✅ automated: playwright/tests/val7-virtual-cart.spec.ts |
 | VAL8 | Multiselect with an unknown id | rejected | ✅ automated: api.php |
 | VAL9 | Admin Edit Order Address and order create with a required attribute hidden by its rule | not required by the server; its value is removed | ✅ automated (Edit Order Address and order create): playwright/tests/val4-edit-order-address.spec.ts (the admin form itself applies no rules in the browser and still asks for the field) |
@@ -439,6 +439,24 @@ multi-step (default) and the mobile checkout were tested; the sections use the c
 | REL2 | Both attributes in the same forms | no warning | ✅ (unit) · automated: playwright/tests/rel-warnings.spec.ts |
 | REL3 | Several forms and several rules; address relations | one warning per rule and form | ✅ (unit) · automated: playwright/tests/rel-warnings.spec.ts (after Save and Continue the page lists each warning twice: once from the save, once from the edit page) |
 | REL4 | Form assignment changed later | warning appears when the relation is opened again | ✅ automated: playwright/tests/rel-warnings.spec.ts |
+
+### LUM. Luma
+Magento 2.4.9 with Luma, store locale it_IT, the fixtures of `dev/e2e/fixtures.json` (`e2e_c_req` and `e2e_c_rmulti` made optional, see
+CUS12). Checked by hand in the browser and with SQL on 2026-11-27; no Playwright spec yet.
+
+| ID | Test | Expected | Status |
+|---|---|---|---|
+| LUM1 | Registration form | the customer attributes of "Customer Registration" above the button, required marks, radio and checkbox groups side by side; rules hide and show (Gold → dependent); values saved | ✅ manual |
+| LUM2 | Account Information form | saved values shown, hidden dependent disabled; date saved (CUS13) | ✅ manual |
+| LUM3 | Add/Edit Address form | address attributes before "Save Address", nested rules; values saved; address text "Label: value" on the address book cards; no "Label: 0" (DEP20) | ✅ manual |
+| LUM4 | Hyvä theme with the Luma layouts present | every field once (the `hyva_` layouts remove the Luma blocks): registration and address book | ✅ manual (Hyvä default theme 1.5.5) |
+| LUM5 | Guest checkout, shipping form | the "Checkout Address Forms" attributes after the core fields; rules for radio, checkbox group and multiple select parents; values restored after a reload | ✅ manual |
+| LUM6 | Shipping step → payment | values on `mageos_cca_quote_address_value`; multiple values as "17,18" (not with line breaks); no `-prepared-for-send` attribute | ✅ manual |
+| LUM7 | "Ship To" and billing details | "Label: value" with option labels, no empty lines, date without time | ✅ manual |
+| LUM8 | Billing address different from shipping (per payment method form) | fields and nested rules in the billing form; order snapshot of both addresses | ✅ manual (order with check / money order) |
+| LUM9 | Logged-in customer, saved address | address cards with "Label: value"; the saved address's values on the order snapshot; customer snapshot rows | ✅ manual |
+| LUM10 | Logged-in customer whose required customer attribute is hidden by a rule and empty | the checkout opens (core's customer validation would redirect to Account Information); with the rule's option chosen and the field empty the customer is still invalid | ✅ manual + CLI check of `AccountManagement::validate()` |
+| LUM11 | Server validation message at place order | order refused with the module's message | ✅ (found while testing: list values joined with line breaks were refused, fixed by LUM6) |
 
 ### ROB. Robustness
 | ID | Test | Expected | Status |

@@ -5,7 +5,7 @@
 | Where | Check |
 |---|---|
 | Any storefront form | the attribute is **Enabled**, and enabled for the website (Websites tab); the form is ticked in **Show in Forms**; the customer's group is allowed; a relation does not hide it |
-| Hyvä Checkout address form | "Hyvä Checkout Address Forms" is ticked for the attribute (address attributes follow this option, not the registration form); the cache is flushed |
+| Hyvä Checkout address form | "Checkout Address Forms" is ticked for the attribute (address attributes follow this option, not the registration form); the cache is flushed |
 | Hyvä Checkout section (customer attribute) | "Hyvä Checkout" is ticked, the companion module `MageOS_CustomerCustomAttributesHyvaCheckout` is enabled and `setup:upgrade` was run, the cache is flushed |
 | A dependent field | its parent is in the same form, see the relation warning on the relation page |
 | Account form, new attribute created by a script | assign the attribute to an attribute set and flush the EAV cache; attributes created in the admin are assigned automatically |
@@ -35,7 +35,7 @@ The Hyvä Checkout enforces a strict Content Security Policy. Inline scripts of 
 ## The order is rejected
 
 - *"X is a required value"*: a visible required attribute is empty. If the attribute is not in the checkout form at all, it is
-  required but cannot be filled: tick "Hyvä Checkout Address Forms" for it or make it optional (the attribute's edit page warns about this,
+  required but cannot be filled: tick "Checkout Address Forms" for it or make it optional (the attribute's edit page warns about this,
   see [Address attributes](05-address-attributes.md)).
 - *Your saved shipping address needs the field "X"*: a saved address has no value for a required attribute; follow the link to edit
   the address, or choose another address. When the field is not in the address book form there is no link: choose "New Address" and
@@ -45,7 +45,7 @@ The Hyvä Checkout enforces a strict Content Security Policy. Inline scripts of 
 
 ## The value is missing on the order
 
-- Address attributes need "Hyvä Checkout Address Forms" ticked to appear in the checkout.
+- Address attributes need "Checkout Address Forms" ticked to appear in the checkout.
 - A value of an attribute hidden by a rule or group is dropped on purpose.
 - Customer attributes not ticked for the checkout have no value for guests. For a logged-in customer the value is read from the
   account when the order is placed.
@@ -102,7 +102,8 @@ Magewire.
 
 **Can I show customer attributes in the address forms?** No. They belong to the account; use the checkout sections.
 
-**Is Luma supported?** No, the storefront integration is for Hyvä.
+**Is Luma supported?** Yes, the account forms and the address forms of the Luma checkout; customer attributes in their own checkout
+sections need Hyvä Checkout. See [Luma](10-luma.md).
 
 **Can I export the values?** There are no grid columns or filters; read them with the order API or SQL
 ([Orders and stored data](07-orders-and-data.md)).

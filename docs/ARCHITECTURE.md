@@ -21,8 +21,12 @@ For contributors and AI coding tools. Read this before changing code; [TESTING.m
    `eav_attribute`**: an order must render from its own rows even after the attribute was renamed, changed or deleted.
 4. **Pure logic in `Service/`** (no Magento imports, unit tested in `Test/Unit`); Magento adapters (plugins, observers,
    blocks) stay thin and delegate.
-5. **Hyvä first, no Luma.** Storefront layouts use the `hyva_` prefix, templates use Alpine.js and Tailwind, no Knockout or
-   RequireJS. Hyvä Checkout code that implements Hyvä interfaces lives in the companion module, never here (see below).
+5. **Hyvä first, Luma as well.** Hyvä layouts use the `hyva_` prefix and templates use Alpine.js and Tailwind. Hyvä Checkout code
+   that implements Hyvä interfaces lives in the companion module, never here (see below). Luma has its own, separate pieces: layouts
+   without the prefix (removed again by the `hyva_` layouts, so Hyvä never renders them), `templates/luma/attributes.phtml` (it reuses
+   `form/field.phtml` and `form/visibility.phtml`), the plugins `LumaAddressEditFields` and `LumaCheckoutAddressFields`, the pure
+   `Service/LumaCheckoutFieldBuilder` (UI component configuration) and `Service/FormHtmlInserter`, and the RequireJS files under
+   `view/frontend/web/js/checkout` with three templates copied from core. Knockout and RequireJS stay out of every Hyvä page.
 6. **No runtime dependency on commercial sources.** Never copy code, templates or JS from commercial modules; never commit
    Hyvä Checkout sources.
 

@@ -7,11 +7,18 @@ For what the module does, see the [user guide](docs/guide/README.md).
 
 ## [Unreleased]
 
+### Added
+- **Luma support** ([guide](docs/guide/10-luma.md)): the custom attributes of the registration, Account Information and Add/Edit
+  Address forms, and the address attributes of the Luma checkout (shipping and billing address forms) with client validation,
+  dependency rules and customer group restrictions, "Label: value" lines in the checkout address cards and summaries. The admin
+  option "Hyvä Checkout Address Forms" is now "Checkout Address Forms (Hyvä Checkout and Luma)" (same form code).
+
 ### Fixed
 - Dates typed in the storefront account forms were not saved in locales whose short date format is not ISO (it_IT and others):
   core's date filter cannot read the YYYY-MM-DD value of a native date input.
 - A dropdown hidden by a rule in the storefront account forms was saved as 0 (core puts false into form fields that were not sent),
   which then showed up as "Label: 0" in the address text; a stored value of a hidden field was overwritten the same way.
+- A required customer attribute hidden by a rule and empty made core's customer validation fail, which stops the Luma checkout.
 
 ## [0.1.0] - 2026-11-23
 

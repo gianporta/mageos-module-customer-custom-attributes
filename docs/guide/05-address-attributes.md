@@ -6,7 +6,7 @@ Address attributes are created under **Stores → Attributes → Customer Addres
 
 Pick the forms in **Show in Forms** ([Managing attributes](03-managing-attributes.md)):
 
-- **Hyvä Checkout Address Forms:** the shipping and billing address forms. Values are saved on the quote address, copied to the
+- **Checkout Address Forms:** the shipping and billing address forms. Values are saved on the quote address, copied to the
   order address and, when the customer saves the address to the address book, to the customer address. A saved address selected in
   the checkout loads its values into the quote. A saved address that has no value for an attribute clears values left from a
   previously selected address. Only attributes in this form (and enabled for the website) are kept on the quote and the order: the
@@ -16,7 +16,7 @@ Pick the forms in **Show in Forms** ([Managing attributes](03-managing-attribute
 - **Registration Address Form:** the address part of the registration form.
 - **Address Text:** see below.
 
-Unticking "Hyvä Checkout Address Forms" removes the field from the checkout address forms.
+Unticking "Checkout Address Forms" removes the field from the checkout address forms.
 
 ![Address attributes in the checkout address form: text, required text, text area, multiple select and date](images/checkout-address-fields.png)
 
@@ -43,10 +43,10 @@ Address attributes can be hidden by rules and customer groups, instantly in the 
 ## A required attribute must be in the checkout form
 
 Magento checks every **required** attribute of the address book form on the address of the quote when an order is placed. If an
-address attribute is required and ticked for **Address Book (Customer Account)**, but not for **Hyvä Checkout Address Forms**, nobody can
+address attribute is required and ticked for **Address Book (Customer Account)**, but not for **Checkout Address Forms**, nobody can
 fill it at the checkout and **no order can be placed** ("X" is a required value). The module keeps this behaviour of Magento and warns
 you instead: the attribute's edit page shows a warning when the attribute is required (for the store or for one website), is in the
-address book form and is not in the Hyvä Checkout address forms. Add the attribute to **Hyvä Checkout Address Forms** or make it
+address book form and is not in the Hyvä Checkout address forms. Add the attribute to **Checkout Address Forms** or make it
 optional.
 
 ## Saved addresses that lack a required value

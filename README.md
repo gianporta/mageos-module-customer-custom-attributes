@@ -81,17 +81,18 @@ Each address attribute has switches that decide where it appears:
 | Option | Effect |
 |---|---|
 | Registration Address Form | the core registration address form (`customer_register_address`) |
-| Address Book (Customer Account) | the Hyvä account "Add/Edit Address" form (`customer_address_edit`) |
-| Hyvä Checkout Address Forms | the shipping and billing address forms of Hyvä Checkout (code `mageos_hyva_checkout`; user-defined attributes follow this option instead of `customer_register_address`) |
+| Address Book (Customer Account) | the account "Add/Edit Address" form (`customer_address_edit`), Hyvä and Luma |
+| Checkout Address Forms | the shipping and billing address forms of Hyvä Checkout and of the Luma checkout (code `mageos_hyva_checkout`; user-defined attributes follow this option instead of `customer_register_address`) |
 | Address Text | the value is added to the address text everywhere an address is displayed (code `mageos_address_text`) |
 
 The admin address forms always include the attribute.
 
 ## Storefront (Hyvä)
 
-Hyvä Theme only; Luma is not supported. Layout files use the `hyva_` prefix so other themes ignore them.
+Built Hyvä first: the Hyvä layout files use the `hyva_` prefix, so other themes ignore them. Luma and other non-Hyvä themes are
+covered by their own layouts and checkout components, see "Storefront (Luma)" below.
 
-- **Hyvä Checkout:** the attributes ticked for "Hyvä Checkout Address Forms" appear in the shipping and billing address forms (a plugin
+- **Hyvä Checkout:** the attributes ticked for "Checkout Address Forms" appear in the shipping and billing address forms (a plugin
   on Hyvä's address attribute filter), and are saved on the quote, the order and, when "save in address book" is ticked, the customer address.
 - **Address text:** the value lines ("Label: value", dates without time, option labels) are appended after the standard address text
   by a plugin on the core address renderer. This covers the Hyvä Checkout saved-address cards, the account dashboard and address
@@ -116,6 +117,27 @@ Hyvä Theme only; Luma is not supported. Layout files use the `hyva_` prefix so 
 - **REST:** `custom_attributes` on the shipping and billing address of the guest and customer cart endpoints are stored on the quote and the order; the customer API (`customers/me`) reads and updates customer and address attributes.
 - **API:** order addresses carry the ordered values in the extension attribute `custom_attribute_values` (code, label, input type, value,
   value label) in the order and order address repositories and their REST endpoints.
+
+## Storefront (Luma)
+
+Luma (Magento/luma, Magento/blank and themes based on them) shows the same fields with the same rules, without Hyvä:
+
+- **Account forms:** the customer attributes of the registration and Account Information forms (core container `form.additional.info`)
+  and the address attributes of the Add/Edit Address form (`Plugin/LumaAddressEditFields` puts them before the form's buttons, since the
+  core template prints no child blocks). Same fields, validation attributes and dependency script as in the Hyvä forms; Hyvä themes
+  remove these blocks in their `hyva_` layouts.
+- **Checkout:** the attributes ticked for "Checkout Address Forms" in the shipping address form and in every billing address form
+  (`Plugin/LumaCheckoutAddressFields` on core's layout processor, which leaves user-defined address attributes out). Dropdowns, yes/no,
+  multiple selects, radio buttons and checkboxes ("Display As"), dates, text areas; client validation from the attribute rules
+  (required, email, URL, letters/numbers, length). Dependency rules and customer group restrictions show and hide the fields as the
+  customer types (`js/checkout/visibility`); a hidden field is emptied and not validated. The values are sent as `custom_attributes`
+  of the addresses, so saving, server validation and the order snapshot are the ones of Hyvä Checkout.
+- **Address cards and summaries** of the checkout (saved addresses, "Ship To", billing details) print "Label: value" with option
+  labels and skip empty values (`js/checkout/address-renderer-mixin` and three templates copied from core with one change: a theme that
+  overrides these templates should skip an empty label the same way).
+- **Not on Luma:** customer attributes in their own checkout sections (Hyvä Checkout companion module only) and the saved-address
+  notice of the checkout. A required customer attribute that a rule hides no longer stops the Luma checkout
+  (`Plugin/EavBackendRequiredForHiddenAttribute`).
 
 ## Design in short
 

@@ -4,6 +4,9 @@ Version 0.1.0 (initial version), feature-complete; open work is testing and rele
 listed one by one in [TESTING.md](TESTING.md); the code map is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Implemented
+- **Luma** ([guide](guide/10-luma.md)): registration, Account Information and Add/Edit Address forms; the address attributes of the
+  Luma checkout (shipping and billing forms) with client validation, dependency rules and group restrictions; "Label: value" in the
+  checkout address cards and summaries. Not on Luma: customer attributes in their own checkout sections, the saved-address notice.
 - **Admin:** Stores → Attributes → Customer Attributes and Customer Address Attributes (grid, create, edit, delete, mass enable,
   disable, delete, AJAX validation, labels per store view, options, validation rules, forms assignment, customer groups, per-website
   scope), Attribute Relations, one ACL resource per entity and for relations.

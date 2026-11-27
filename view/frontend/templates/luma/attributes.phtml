@@ -1,0 +1,40 @@
+<?php
+/**
+ * Copyright (c) Yuriy Boyko <info@yuriy-boyko.com>
+ * Licensed under the Open Software License version 3.0
+ *
+ * Luma (and other non-Hyvä themes): the custom attributes of a storefront account form (registration, Account Information,
+ * Add/Edit Address). The fields are the same as in the Hyvä forms (form/field.phtml, native validation attributes, which the
+ * jQuery validation of the Luma forms reads too); the root is a fieldset, so Luma styles the fields and marks the required ones.
+ */
+declare(strict_types=1);
+
+use MageOS\CustomerCustomAttributes\ViewModel\FormAttributes;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var FormAttributes $viewModel */
+
+$viewModel = $block->getData('view_model');
+$entity = (string) $block->getData('entity');
+$formCode = (string) $block->getData('form_code');
+// The form block holds the entity being edited (the registration form has none).
+$formBlock = $block->getLayout()->getBlock((string) $block->getData('form_block'));
+if ($entity === 'address') {
+    $address = $formBlock && method_exists($formBlock, 'getAddress') ? $formBlock->getAddress() : null;
+    $fields = $viewModel->getAddressFields($formCode, $address);
+} else {
+    $customer = $formBlock && method_exists($formBlock, 'getCustomer') ? $formBlock->getCustomer() : null;
+    $fields = $viewModel->getCustomerFields($formCode, $customer);
+}
+?>
+<?php if ($fields): ?>
+    <fieldset class="fieldset mageos-cca-attributes mageos-cca-<?= $escaper->escapeHtmlAttr($entity) ?>-attributes">
+        <?php foreach ($fields as $field): ?>
+            <?= $block->setData('field', $field)->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/field.phtml')) ?>
+        <?php endforeach; ?>
+    </fieldset>
+    <?= $block->setData('visibility', $viewModel->getVisibilityConfig($entity, $fields))->fetchView($block->getTemplateFile('MageOS_CustomerCustomAttributes::form/visibility.phtml')) ?>
+<?php endif; ?>

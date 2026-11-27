@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) Yuriy Boyko <info@yuriy-boyko.com>
+ * Licensed under the Open Software License version 3.0
+ *
+ * Luma (and other non-Hyvä themes): customer attributes of the Account Information form, in the core container form.additional.info.
+ * Hyvä themes remove this block in the hyva_ layout of the same page (they have their own container for the fields).
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="form.additional.info">
+            <block class="Magento\Framework\View\Element\Template" name="mageos.cca.luma.customer.attributes" before="-"
+                   template="MageOS_CustomerCustomAttributes::luma/attributes.phtml">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">MageOS\CustomerCustomAttributes\ViewModel\FormAttributes</argument>
+                    <argument name="entity" xsi:type="string">customer</argument>
+                    <argument name="form_code" xsi:type="string">customer_account_edit</argument>
+                    <argument name="form_block" xsi:type="string">customer_edit</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

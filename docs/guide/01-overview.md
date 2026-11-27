@@ -2,7 +2,8 @@
 
 `MageOS_CustomerCustomAttributes` lets a store admin add **custom fields to customers and to customer addresses** in Magento
 Open Source and Mage-OS, and carries their values through the whole purchase: registration, account, checkout, quote, order,
-address book, admin and API. It is built for **Hyvä Theme and Hyvä Checkout**; Luma is not supported.
+address book, admin and API. It is built for **Hyvä Theme and Hyvä Checkout** first, and also works with **Luma** (account forms and the Luma checkout, see
+[Luma](10-luma.md)).
 
 ## What you can do
 

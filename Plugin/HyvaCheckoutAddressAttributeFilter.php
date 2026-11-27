@@ -16,7 +16,7 @@ use Magento\Framework\ObjectManager\ResetAfterRequestInterface;
 /**
  * Hyvä Checkout shows the address attributes assigned to the form "customer_register_address". For user-defined
  * attributes this plugin replaces that rule: they appear in the checkout address forms only when the attribute is
- * assigned to the pseudo form "mageos_hyva_checkout" ("Hyvä Checkout Address Forms" in the admin). System attributes are
+ * assigned to the pseudo form "mageos_hyva_checkout" ("Checkout Address Forms" in the admin). System attributes are
  * not touched, and "customer_register_address" keeps its normal meaning (the registration address form).
  */
 class HyvaCheckoutAddressAttributeFilter implements ResetAfterRequestInterface

@@ -94,7 +94,7 @@ plural_label,plural_label
 "Add at least one option.","Add at least one option."
 "The options do not belong to this attribute. Reload the page and try again.","The options do not belong to this attribute. Reload the page and try again."
 "The admin value of each option must be unique.","The admin value of each option must be unique."
-"The attribute ""%1"" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to ""Hyvä Checkout Address Forms"" or make it optional.","The attribute ""%1"" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to ""Hyvä Checkout Address Forms"" or make it optional."
+"The attribute ""%1"" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to ""Checkout Address Forms"" or make it optional.","The attribute ""%1"" is required and in the address book form, but not in the Hyvä Checkout address forms. Magento checks every required attribute of the address book form at the checkout, so no order can be placed until you add the attribute to ""Checkout Address Forms"" or make it optional."
 "Billing Address","Billing Address"
 "Shipping Address","Shipping Address"
 billing,billing

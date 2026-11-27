@@ -1,7 +1,7 @@
 # User guide
 
 Documentation for `MageOS_CustomerCustomAttributes`: custom customer and customer address attributes for Magento Open Source and
-Mage-OS, built for Hyvä Theme and Hyvä Checkout.
+Mage-OS, built for Hyvä Theme and Hyvä Checkout, with Luma support.
 
 | # | Section | Read it to |
 |---|---|---|
@@ -14,6 +14,7 @@ Mage-OS, built for Hyvä Theme and Hyvä Checkout.
 | 7 | [Orders and stored data](07-orders-and-data.md) | see how orders keep the values, where they are shown and stored |
 | 8 | [API](08-api.md) | write and read values through REST |
 | 9 | [Troubleshooting and FAQ](09-troubleshooting.md) | fix common problems |
+| 10 | [Luma](10-luma.md) | use the module with Luma and other non-Hyvä themes |
 
 The screenshots show sample attributes (labels such as "CCA Customer Text") on a Magento 2.4.9 store with the Hyvä Theme and Hyvä Checkout.
 

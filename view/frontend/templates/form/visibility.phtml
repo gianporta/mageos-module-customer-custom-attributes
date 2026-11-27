@@ -11,14 +11,18 @@ use Magento\Framework\View\Element\Template;
 /** @var Template $block */
 /** @var Escaper $escaper */
 /** @var \Hyva\Theme\ViewModel\HyvaCsp $hyvaCsp */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
 
 $config = $block->getData('visibility');
 $hasLogic = !empty($config['rules']) || !empty((array) ($config['restrictions'] ?? []));
 if (!$hasLogic) {
     return;
 }
+// Hyvä prints the script and registers it with its CSP helper; other themes (Luma) print it through core's secure
+// renderer, which adds the CSP nonce or hash. Either way the script stays right after the fields (it finds them as its
+// previous sibling).
+ob_start();
 ?>
-<script>
 (function () {
     // Same rules as Service\VisibilityResolver on the server: an attribute without rules is visible; one with rules is
     // visible when a rule matches a visible parent that has the option (rules nest); a group restriction hides it from
@@ -92,6 +96,12 @@ if (!$hasLogic) {
     root.addEventListener('input', apply);
     apply();
 })();
-</script>
+<?php
+$script = (string) ob_get_clean();
+if (isset($hyvaCsp) || !isset($secureRenderer)): ?>
+<script><?= /* @noEscape */ $script ?></script>
 <?php // $hyvaCsp exists from Hyvä theme module 1.3.11; older stores run the script without registering it
-if (isset($hyvaCsp)) { $hyvaCsp->registerInlineScript(); } ?>
+    if (isset($hyvaCsp)) { $hyvaCsp->registerInlineScript(); } ?>
+<?php else: ?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $script, false) ?>
+<?php endif; ?>

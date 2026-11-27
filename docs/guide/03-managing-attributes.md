@@ -70,7 +70,7 @@ A label per store view. Order displays use the label that was current when the o
 |---|---|
 | Registration Address Form | the registration address form |
 | Address Book (Customer Account) | the Add/Edit Address form in the account |
-| Hyvä Checkout Address Forms | the shipping and billing address forms of the checkout |
+| Checkout Address Forms | the shipping and billing address forms of the checkout |
 | Address Text | the value is added to the address text everywhere an address is displayed |
 
 The admin customer and address forms always include every attribute.

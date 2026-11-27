@@ -1,0 +1,27 @@
+// Copyright (c) Yuriy Boyko <info@yuriy-boyko.com>
+// Licensed under the Open Software License version 3.0
+//
+// Luma (and other LESS themes): radio buttons and checkboxes of the custom attributes in the account forms, one choice
+// next to the other. Hyvä themes do not compile LESS; there the Tailwind classes of form/field.phtml apply.
+
+& when (@media-common = true) {
+    .mageos-cca-attributes {
+        .mageos-cca-choices {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 24px;
+
+            label {
+                align-items: center;
+                display: inline-flex;
+                font-weight: normal;
+                gap: 6px;
+                margin: 0;
+            }
+
+            input {
+                margin: 0;
+            }
+        }
+    }
+}
