@@ -25,7 +25,8 @@ use Magento\Store\Model\ScopeInterface;
 /**
  * The storefront account forms hide (and disable) the fields of attributes whose dependency rule does not match or whose customer
  * group restriction excludes the customer, so such values are not sent. A value posted anyway (a field enabled again in the
- * browser, or a hand-made request) is not saved: the attribute keeps the value it had before. Applies to the registration,
+ * browser, or a hand-made request) is not saved: the attribute keeps the value it had before. The same for a hidden field that was
+ * not sent, which core's form handling would otherwise set to false (saved as 0 for a dropdown, or as an empty value). Applies to the registration,
  * account information and address book forms only (frontend area, see etc/frontend/di.xml); other saves are not touched, so a
  * value the admin set for an attribute the customer cannot see stays.
  *
@@ -98,7 +99,9 @@ class StorefrontFormHiddenValues
         }
         $visible = $this->visibility->getVisibleCodes($entityKey, array_keys($values), $values, $groupId);
         foreach (array_diff(array_keys($values), $visible) as $hidden) {
-            if (!array_key_exists($hidden, $posted)) {
+            // Not posted (the field is disabled while hidden): core's form handling puts false into every form field that was
+            // not sent, which overwrites the stored value and is saved as 0 for a dropdown. Only that placeholder is replaced.
+            if (!array_key_exists($hidden, $posted) && $entity->getCustomAttribute($hidden)?->getValue() !== false) {
                 continue;
             }
             $entity->setCustomAttribute($hidden, $stored?->getCustomAttribute($hidden)?->getValue());

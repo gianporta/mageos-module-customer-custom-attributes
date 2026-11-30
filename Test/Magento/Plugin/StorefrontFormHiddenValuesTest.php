@@ -52,7 +52,7 @@ class StorefrontFormHiddenValuesTest extends TestCase
         return new StorefrontFormHiddenValues($request, $customerAttributes, $addressAttributes, $visibility, new ValueNormalizer(), $session, $this->createStub(ScopeConfigInterface::class));
     }
 
-    private function value(?string $value): ?AttributeInterface
+    private function value(string|false|null $value): ?AttributeInterface
     {
         if ($value === null) {
             return null;
@@ -82,6 +82,31 @@ class StorefrontFormHiddenValuesTest extends TestCase
         $address->method('getId')->willReturn(7);
         $address->method('getCustomAttribute')->willReturn(null);
         $address->expects(self::never())->method('setCustomAttribute');
+        $this->plugin('customer_address_formPost', ['e2e_parent' => '2'])->beforeSave($this->createStub(AddressRepositoryInterface::class), $address);
+    }
+
+    public function testANotPostedHiddenFieldThatCoreSetToFalseGetsTheStoredValueBack(): void
+    {
+        // core's compactData() puts false into a form field that was not sent; for a dropdown it would be saved as 0
+        $address = $this->createMock(AddressInterface::class);
+        $address->method('getId')->willReturn(7);
+        $address->method('getCustomAttribute')->willReturnCallback(fn (string $code) => $this->value(['e2e_parent' => '2', 'e2e_dep' => false][$code] ?? null));
+        $address->expects(self::once())->method('setCustomAttribute')->with('e2e_dep', 'stored before');
+        $stored = $this->createStub(AddressInterface::class);
+        $stored->method('getCustomAttribute')->willReturnCallback(fn (string $code) => $this->value($code === 'e2e_dep' ? 'stored before' : null));
+        $repository = $this->createStub(AddressRepositoryInterface::class);
+        $repository->method('getById')->willReturn($stored);
+
+        $this->plugin('customer_address_formPost', ['e2e_parent' => '2'])->beforeSave($repository, $address);
+    }
+
+    public function testANotPostedHiddenFieldOfANewAddressIsEmptiedInsteadOfFalse(): void
+    {
+        $address = $this->createMock(AddressInterface::class);
+        $address->method('getId')->willReturn(null);
+        $address->method('getCustomAttribute')->willReturnCallback(fn (string $code) => $this->value(['e2e_parent' => '2', 'e2e_dep' => false][$code] ?? null));
+        $address->expects(self::once())->method('setCustomAttribute')->with('e2e_dep', null);
+
         $this->plugin('customer_address_formPost', ['e2e_parent' => '2'])->beforeSave($this->createStub(AddressRepositoryInterface::class), $address);
     }
 
