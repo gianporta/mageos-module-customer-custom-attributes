@@ -297,7 +297,7 @@ Attributes made by a data patch with a source model of their own (here Magento's
 | CUS10 | Guest checkout | no customer rows, no errors | ✅ automated: playwright/tests/val7-virtual-cart.spec.ts |
 | CUS11 | Value editable in the admin customer form | saved | ✅ automated: playwright/tests/cus-admin-customer.spec.ts |
 | CUS12 | Groups (radio/checkbox) and dependency rules in registration and account edit forms | render, save, hide | ✅ automated: playwright/tests/cus8-account-forms.spec.ts (registration: a required customer attribute that is only in the checkout forms blocks every registration in core, so the test makes it optional) |
-| CUS13 | Date attribute in the registration, Account Information and address book forms with a store locale whose short date format is not ISO (it_IT: dd/MM/yy) | the date is saved (core's locale date filter rejected the YYYY-MM-DD value of the native date input and dropped it) | ✅ manual 2026-11-27: it_IT on Hyvä (registration, address book) and Luma (account edit, address book); unit IsoDateTest |
+| CUS13 | Date attribute in the registration, Account Information and address book forms with a store locale whose short date format is not ISO (it_IT: dd/MM/yy) | the date is saved (core's locale date filter rejected the YYYY-MM-DD value of the native date input and dropped it) | ✅ automated: playwright/tests/cus13-dates-non-iso-locale.spec.ts (Italy store view, it_IT: registration, Account Information and address book; failed before the fix); unit IsoDateTest. Manual 2026-11-27 also on Luma (account edit, address book) |
 
 ### AOC. Admin order create and order address edit
 | ID | Test | Expected | Status |
@@ -351,7 +351,7 @@ Attributes made by a data patch with a source model of their own (here Magento's
 | DEP17 | A value posted for a field hidden by a rule or the customer group (account and address book forms) | not saved; the stored value stays | ✅ automated: playwright/tests/dep14-account-address-hidden-required.spec.ts (found and fixed: only the browser hid it) |
 | DEP18 | A dependent field hidden and shown again before the next update | its old value is not sent | ✅ automated: playwright/tests/dep10-new-address-parent-changes.spec.ts (found and fixed: the cleared field kept its value in Magewire) |
 | DEP19 | Browser rule scripts (account forms, checkout address forms) against `Service/VisibilityResolver` | the same fields shown for every case (nested rules, multiple select parent, two rules, group restriction, circle) | ✅ automated: playwright/tests/dep19-browser-rules-agree.spec.ts with the cases of dev/e2e/rule-cases.json (fails when a script drifts, checked) |
-| DEP20 | Dropdown hidden by a rule in the address book form (field disabled, not sent) | nothing stored for a new address, the stored value kept for an existing one; no "Label: 0" in the address text | ✅ manual 2026-11-27 (Hyvä and Luma, nested relation e2e_a_nroot → e2e_a_nsel); adapter StorefrontFormHiddenValuesTest |
+| DEP20 | Dropdown hidden by a rule in the address book form (field disabled, not sent) | nothing stored for a new address, the stored value kept for an existing one; no "Label: 0" in the address text | ✅ automated: playwright/tests/dep20-hidden-dropdown-not-zero.spec.ts (new address: nothing stored, no "Nested Middle: 0" in the address text; existing address keeps its value; failed before the fix); adapter StorefrontFormHiddenValuesTest. Manual 2026-11-27 also on Luma |
 
 ### RAD. Radio buttons and checkboxes
 | ID | Test | Expected | Status |

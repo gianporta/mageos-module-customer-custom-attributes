@@ -7,20 +7,7 @@ For what the module does, see the [user guide](docs/guide/README.md).
 
 ## [Unreleased]
 
-### Fixed
-- Dates typed in the storefront account forms were not saved in locales whose short date format is not ISO (it_IT and others):
-  core's date filter cannot read the YYYY-MM-DD value of a native date input.
-- A dropdown hidden by a rule in the storefront account forms was saved as 0 (core puts false into form fields that were not sent),
-  which then showed up as "Label: 0" in the address text; a stored value of a hidden field was overwritten the same way.
-
-## [0.1.0] - 2026-11-23
-
-Initial version.
-
-### Added before the first release
-- Attributes with a developer's source model (a data patch with `user_defined` set): the options are shown read-only on the edit page, and
-  saving no longer asks for options in the option table. See the guide, "Attributes created by a developer".
-
+### Added
 - **Shown in** column in the attribute grids: the storefront forms of every attribute (account forms in bold, "+N other" for forms of
   other modules, "Admin only" for none).
 - **Save on Orders** (customer attributes, Storefront Properties, default Yes): switch it off for internal values that do not belong to
@@ -29,16 +16,12 @@ Initial version.
   visitor sends it (registration and account edit posts, REST and GraphQL with a customer token or without a token); the admin,
   integrations, imports and the command line still write it. The field is never printed in the account forms, and the attribute
   cannot be required there.
-- The two order snapshot tables are no longer in the schema whitelist: `setup:upgrade` with the module disabled keeps them, and only
-  `module:uninstall -r` removes them. A schema change of these two tables needs a schema patch.
-
 - **Also Save to Customer Account** (customer attributes shown in the checkout, default No): the value a logged-in customer types in the
   checkout is copied to the account when the order is placed. An empty value never erases the stored one.
-- **Show in Emails** (customer attributes, a multiselect of New Order, Invoice, Shipment and Credit Memo, default none): an "Additional Information"
-  section in those emails, below the payment and shipping method, with the values saved on the order; each email lists the attributes selected for it. Template variable
-  `mageos_additional_information_html` for custom templates, and the setting "Add the Section Automatically" (Sales Emails, default Yes):
-  choose No to place the variable only in the templates you want.
-
+- **Show in Emails** (customer attributes, a multiselect of New Order, Invoice, Shipment and Credit Memo, default none): an "Additional
+  Information" section in those emails, below the payment and shipping method, with the values saved on the order; each email lists the
+  attributes selected for it. Template variable `mageos_additional_information_html` for custom templates, and the setting "Add the
+  Section Automatically" (Sales Emails, default Yes): choose No to place the variable only in the templates you want.
 - Warning in the attribute grid and on the edit page for a required customer attribute that customers cannot fill in (not in the
   registration or account edit form, or "Customer Cannot Change This Value"): Magento checks every required attribute on each customer save.
 - **Customer Grid** on the Storefront Properties tab: core's four customer grid flags (column, shown by default, filter, keyword search).
@@ -46,7 +29,17 @@ Initial version.
 - Guide: installing on a store with existing attributes, a data patch recipe with the module's settings, keeping developer option values
   stable, and fields in a theme's own registration or account edit template.
 
-### Fixed before the first release
+### Changed
+- The two order snapshot tables are no longer in the schema whitelist: `setup:upgrade` with the module disabled keeps them, and only
+  `module:uninstall -r` removes them. A schema change of these two tables needs a schema patch.
+- `composer.json` declares `magento/module-authorization`, `magento/module-email` and `psr/log`, which the code uses directly, and
+  `etc/module.xml` lists every Magento module the code depends on in its sequence.
+
+### Fixed
+- Dates typed in the storefront account forms (registration, Account Information, address book) were not saved in locales whose short
+  date format is not ISO (it_IT, de_DE, fr_FR, en_GB and others): core's date filter cannot read the YYYY-MM-DD value of a native date input.
+- A dropdown hidden by a rule in the storefront account forms was saved as 0 (core puts false into form fields that were not sent),
+  which then showed up as "Label: 0" in the address text; a stored value of a hidden field was overwritten the same way.
 - The invoice, shipment and credit memo emails sent through REST (`POST /V1/order/:id/invoice`, `/ship` and `/refund` with `notify`) or
   other service-contract calls now have the "Additional Information" section. The module recognised the email by the class that sends it
   and knew only the classes of the admin screens; it now uses the event of the email.
@@ -58,6 +51,16 @@ Initial version.
 - An attribute whose code is also a `customer_*` field of the quote (`note` is the cart note) no longer takes the value a customer types in
   that field through the cart API: the order snapshot reads the quote's `customer_<code>` data in the admin area only (the admin order
   create form). The attribute grid warns about attributes with a reserved code, which a data patch can create and the admin form refuses.
+
+## [0.1.0] - 2026-11-23
+
+Initial version.
+
+### Added before the first release
+- Attributes with a developer's source model (a data patch with `user_defined` set): the options are shown read-only on the edit page, and
+  saving no longer asks for options in the option table. See the guide, "Attributes created by a developer".
+
+### Fixed before the first release
 - Companion (Hyvä Checkout 3.x): see its CHANGELOG; this module needed no change for 3.0.2.
 - The order confirmation e-mail sent by the request that places the order now has the custom address lines (the address object of that request
   carries the snapshot rows as soon as they are saved).

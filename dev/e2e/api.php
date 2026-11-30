@@ -373,7 +373,10 @@ if ($customerPassword === '') {
             if ($status === 200) {
                 $order = $readOrder((int) $body);
                 $check('[CUS4~][CUS6] the account-only customer attribute is in the order API output (customer_attribute_values)', ($order['customer']['e2e_c_account']['value'] ?? '') === 'account value', json_encode($order['customer']));
-                $check('[CCO16~] checkout-only customer attributes are not copied from the account', !isset($order['customer']['e2e_c_order']) && !isset($order['customer']['e2e_c_text']) && !isset($order['customer']['e2e_c_req']), json_encode(array_keys($order['customer'])));
+                // an order placed through the API takes the account value of a checkout attribute (AOC13): nobody typed it in a checkout form;
+                // an attribute without an account value has no row
+                $check('[AOC13~] a checkout customer attribute takes the account value on an API order', ($order['customer']['e2e_c_req']['value'] ?? '') === 'admin value', json_encode($order['customer']));
+                $check('[CCO16~] a checkout customer attribute without an account value is not on the API order', !isset($order['customer']['e2e_c_order']), json_encode(array_keys($order['customer'])));
                 $check('[CUS4~][REST5] new address: the address values are on the order', ($order['shipping']['e2e_a_text']['value'] ?? '') === 'customer order' && ($order['billing']['e2e_a_text']['value'] ?? '') === 'customer order');
             }
 
