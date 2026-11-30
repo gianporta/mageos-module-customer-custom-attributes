@@ -239,4 +239,55 @@ class ValidateRulesBuilderTest extends TestCase
         self::assertFalse($this->builder->savesToAccount([]));
         self::assertFalse($this->builder->savesToAccount([ValidateRulesBuilder::SAVE_TO_ACCOUNT_KEY => 0]));
     }
+
+    public function testEqualMinimumAndMaximumAreAccepted(): void
+    {
+        $text = $this->builder->build('text', ['min_text_length' => '5', 'max_text_length' => '5']);
+        self::assertSame([], $text['errors'], 'the same text length');
+        self::assertSame(5, $text['rules']['min_text_length']);
+
+        $date = $this->builder->build('date', ['date_range_min' => '2026-05-10', 'date_range_max' => '2026-05-10']);
+        self::assertSame([], $date['errors'], 'the same day');
+    }
+
+    public function testAMinimumWithoutAMaximumIsNoConflict(): void
+    {
+        $result = $this->builder->build('text', ['min_text_length' => '5', 'max_text_length' => '0']);
+
+        self::assertSame([], $result['errors']);
+        self::assertSame('length', $result['rules']['input_validation'], 'a minimum alone selects the length rule');
+        self::assertArrayNotHasKey('max_text_length', $result['rules']);
+    }
+
+    public function testAMaximumAloneSelectsTheLengthRule(): void
+    {
+        self::assertSame('length', $this->builder->build('text', ['max_text_length' => '9'])['rules']['input_validation']);
+    }
+
+    public function testACheckoutSortOrderOfZeroIsNotStored(): void
+    {
+        foreach (['0', '', '000'] as $sort) {
+            $result = $this->builder->build('text', ['checkout_position' => 'payment_above', 'checkout_sort' => $sort]);
+
+            self::assertSame([], $result['errors'], "sort '$sort'");
+            self::assertArrayNotHasKey(ValidateRulesBuilder::CHECKOUT_SORT_KEY, $result['rules'], "sort '$sort'");
+        }
+        self::assertSame(7, $this->builder->build('text', ['checkout_position' => 'payment_above', 'checkout_sort' => '7'])['rules'][ValidateRulesBuilder::CHECKOUT_SORT_KEY]);
+    }
+
+    public function testAnEmptyDateLimitIsNoLimit(): void
+    {
+        $result = $this->builder->build('date', ['date_range_min' => '', 'date_range_max' => null]);
+
+        self::assertSame([], $result['errors']);
+        self::assertSame([], $result['rules']);
+    }
+
+    public function testADateLimitThatIsNotTextIsRefused(): void
+    {
+        $result = $this->builder->build('date', ['date_range_min' => 20260510]);
+
+        self::assertSame(['Minimum date must be a date in the format YYYY-MM-DD.'], $result['errors']);
+        self::assertArrayNotHasKey('date_range_min', $result['rules']);
+    }
 }

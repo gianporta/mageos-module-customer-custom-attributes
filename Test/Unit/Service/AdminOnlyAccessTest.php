@@ -66,4 +66,12 @@ class AdminOnlyAccessTest extends TestCase
         self::assertFalse($this->access->conflictsWithRequired(false, true, ['customer_account_edit']), 'not admin-only');
         self::assertFalse($this->access->conflictsWithRequired(true, true, ['adminhtml_customer', 'mageos_hyva_checkout']), 'no account form');
     }
+
+    public function testACustomerUserTypeOutsideTheApiAreasIsNotACustomerSave(): void
+    {
+        foreach (['adminhtml', 'crontab'] as $area) {
+            self::assertFalse($this->access->appliesTo($area, AdminOnlyAccess::USER_TYPE_CUSTOMER, 'customer_account_editpost', 'POST'), $area);
+        }
+        self::assertTrue($this->access->appliesTo('graphql', AdminOnlyAccess::USER_TYPE_GUEST, '', 'POST'), 'a guest through GraphQL');
+    }
 }

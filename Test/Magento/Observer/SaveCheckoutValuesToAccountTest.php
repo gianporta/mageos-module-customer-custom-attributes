@@ -47,7 +47,7 @@ class SaveCheckoutValuesToAccountTest extends TestCase
      * @param array<string, string> $account what the account has
      * @param string[] $failing codes whose save throws
      */
-    private function execute(array $rulesByCode, array $typed, array $account, int $customerId = 7, string $area = Area::AREA_FRONTEND, array $failing = []): void
+    private function execute(array $rulesByCode, array $typed, array $account, int $customerId = 7, ?string $area = Area::AREA_FRONTEND, array $failing = []): void
     {
         $this->saved = [];
         $this->errors = [];
@@ -103,7 +103,10 @@ class SaveCheckoutValuesToAccountTest extends TestCase
             $this->errors[] = (string) $message;
         });
         $state = $this->createStub(State::class);
-        $state->method('getAreaCode')->willReturn($area);
+        // null: no area is set (a script places the order), State throws
+        $area === null
+            ? $state->method('getAreaCode')->willThrowException(new \Magento\Framework\Exception\LocalizedException(__('Area code is not set')))
+            : $state->method('getAreaCode')->willReturn($area);
 
         $quote = (new \ReflectionClass(Quote::class))->newInstanceWithoutConstructor();
         $quote->setData(['customer_id' => $customerId]);
@@ -163,6 +166,9 @@ class SaveCheckoutValuesToAccountTest extends TestCase
 
         $this->execute(['tax' => self::ON], ['tax' => 'x'], [], 7, Area::AREA_WEBAPI_REST);
         self::assertSame([], $this->saved, 'an API order');
+
+        $this->execute(['tax' => self::ON], ['tax' => 'x'], [], 7, null);
+        self::assertSame([], $this->saved, 'no area: an order placed from a script');
     }
 
     public function testAnAdminOnlyAttributeIsNeverWritten(): void
