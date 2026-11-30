@@ -15,7 +15,9 @@ const parent = (page: Page, label: string) => page.locator('.field-e2e_a_sel').g
 test.beforeEach(() => {
     dropQuotes(customerEmail());
     deleteSavedAddresses(customerEmail());
-    setAccountValues(customerEmail(), { e2e_c_text: 'account text' });
+    // no option of e2e_c_sel: "Silver" (left by CUS8, for example) shows the required e2e_c_rdep and e2e_c_rmulti in the checkout,
+    // which this test does not fill, so the order would be refused
+    setAccountValues(customerEmail(), { e2e_c_text: 'account text', e2e_c_sel: '' });
 });
 
 test.afterEach(() => {
