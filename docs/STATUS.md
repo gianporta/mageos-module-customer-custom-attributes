@@ -79,22 +79,18 @@ that become required after addresses exist.
   stay optional. Rule: a visible field must have a value on the quote when the order is placed (a prefilled value counts). Tests: unit
   (flag on, empty, hidden, virtual cart), adapter (field attributes), browser (guest and logged-in checkout refuse the order; the
   admin customer save still works without the value).
-- **Ask in the checkout only while the account has no value** (planned for a later version, design agreed 2026-11-30). A required
-  customer attribute in the registration and the checkout forms: the checkout shows it, and refuses the order while it is empty, only
-  when the account has no value (guests always see it). When the account has a value, the field is not shown in the checkout, the
-  customer cannot change it there, and the order takes the account value. The customer can still change it in Account Information.
-  - Setting: per attribute, next to the checkout settings, for example "Show in the Checkout Only When Empty" (key
-    `mageos_checkout_only_empty` in the validate rules; a missing key means off). Only for customer attributes with a Checkout Position.
-  - "Required" is core's flag (registration, Account Information, admin): existing customers need a value first (data patch, import or
-    admin), or core refuses to save them (see "Required in the checkout only" above and guide 02).
-  - Server side: the companion's customer section leaves the field out for a logged-in customer whose account has a value; a value posted
-    for it anyway is ignored (the checkout must not change it). `QuoteSubmitBefore` takes the account value for such an attribute on
-    a storefront order (today a storefront order with the companion takes only what was typed in the checkout); the required check counts
-    the account value. "Also Save to Customer Account" fills the account the first time.
-  - Tests: unit (shown / hidden by account value, guest, empty string vs. 0), adapter (`QuoteSubmitBefore` takes the account value,
-    posted value ignored), browser (customer without a value is asked and refused while empty, the value reaches the order and, with
-    "Also Save to Customer Account", the account; customer with a value does not see the field and the order has the account value;
-    guest always asked).
+  Findings of 2026-11-30 (CUS14), to keep in mind for this design:
+  - With core's "Values Required" a merchant already gets "ask once": core's checkout controller validates the logged-in customer before
+    the checkout opens (`Magento\Checkout\Controller\Action::_preDispatchValidateCustomer()`, also used by Hyvä Checkout) and sends a
+    customer without the value to Account Information with core's message "The "…" attribute value is empty. Set the attribute and try
+    again."; once saved there, the checkout opens and the order takes the account value. For such a customer, login, the newsletter,
+    the address book and the password reset keep working (core skips its customer check there); `PUT /V1/customers/me`, creating a
+    customer without the value and the admin customer save are refused until it is given.
+  - So this setting is only needed when a shop wants the value asked in the checkout itself (and from guests) without core's required
+    flag. It could then also be shown only while the account has no value (hidden for a customer whose account has it, a posted value
+    ignored, the order taking the account value, "Also Save to Customer Account" filling the account the first time).
+  - Small options next to core's behaviour, not scheduled: a clearer message than core's and a link back to the checkout after saving
+    Account Information; showing a checkout field to guests only.
 - **Validate only the checkout sections that were shown.** Required customer attributes are checked at order placement whenever the
   companion module is enabled. A custom checkout layout that removes a section (while the companion stays enabled) still has that
   section's required attributes checked, so the order is refused without a field to fill in. Tracking which sections rendered would

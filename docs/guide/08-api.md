@@ -45,6 +45,11 @@ the value sent with a customer token or without a token (`PUT /V1/customers/me`,
 `createCustomer`) is ignored, and admin and integration tokens still write it. Address attributes have no such setting: keep values
 that only the merchant may set out of address attributes, or check them where they are used.
 
+A required customer attribute is checked by Magento on every customer save, also through the API: `PUT /V1/customers/me`,
+`PUT /V1/customers/:id` and `POST /V1/customers` are refused (HTTP 400, the message names the attribute) while it has no value. Send the
+value with the customer, or fill it for existing customers before making the attribute required (see "Making an attribute required when
+customers already exist" in [Customer attributes](04-customer-attributes.md)).
+
 ## Reading orders
 
 Orders carry two extension attributes (order get, list, and the order address repository):

@@ -71,6 +71,14 @@ Magento checks every required customer attribute whenever a customer is saved, a
 about such attributes ("required, but customers cannot fill them in"). Show the attribute in the registration and account edit forms, or make it
 optional. The same happens with a required attribute set to "Customer Cannot Change This Value".
 
+## The checkout sends a customer to Account Information
+
+The message *The "X" attribute value is empty. Set the attribute and try again.* comes from Magento: before the checkout opens, it checks
+the logged-in customer against every required customer attribute. A customer who registered before the attribute became required has no
+value. Saving it in Account Information ends it (the checkout opens again). To avoid it, fill the value for existing customers first, or
+make the attribute optional. See "Making an attribute required when customers already exist" in
+[Customer attributes](04-customer-attributes.md).
+
 ## A prefilled field is filled again after clearing it
 
 Prefill runs at every page load and fills empty fields. Switch "Prefill from Customer" off for the attribute if this is not wanted.
