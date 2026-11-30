@@ -57,8 +57,11 @@ class EavBackendRequiredForHiddenAttributeTest extends TestCase
         $resource->method('getAttribute')->willReturn($this->resourceAttribute);
         $customer = $this->createStub(Customer::class);
         $customer->method('getResource')->willReturn($resource);
-        $customer->method('getGroupId')->willReturn(1);
-        $customer->method('getData')->willReturnCallback(fn ($key = '') => $key === 'e2e_dep' ? $value : null);
+        $customer->method('getData')->willReturnCallback(fn ($key = '') => match ($key) {
+            'e2e_dep' => $value,
+            'group_id' => '1',
+            default => null,
+        });
         return $customer;
     }
 

@@ -58,7 +58,8 @@ class EavBackendRequiredForHiddenAttribute
         if ($entity instanceof Customer) {
             $entityKey = EntityDefinitions::CUSTOMER;
             $attributes = $this->customerAttributes->getUserDefined();
-            $groupId = $entity->getGroupId() !== null ? (int) $entity->getGroupId() : null;
+            // the raw value: a customer model being built may have no group yet (getGroupId() is documented as int)
+            $groupId = $entity->getData('group_id') !== null ? (int) $entity->getData('group_id') : null;
         } elseif ($entity instanceof Address) {
             $entityKey = EntityDefinitions::ADDRESS;
             $attributes = $this->addressAttributes->getUserDefined();
