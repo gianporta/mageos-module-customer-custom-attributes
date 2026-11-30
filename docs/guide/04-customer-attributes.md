@@ -61,9 +61,9 @@ Before switching "Values Required" on, decide between:
 - **Filling the value for existing customers first** (an import, a data patch or the admin), so nobody is stopped at the checkout, or
 - **letting customers give it at their next checkout**, through the redirect described above (the message is Magento's own).
 
-The module has no "required in the checkout only" setting yet: an attribute is either required everywhere or optional (see
-[STATUS](../STATUS.md), future improvements). The attribute grid warns when a required attribute is missing from the registration or
-account edit form, because customers could then never give the value.
+"Values Required" applies everywhere the attribute is shown and to every customer save: an attribute is either required or optional,
+in the registration and account forms, the admin and the checkout alike. The attribute grid warns when a required attribute is missing
+from the registration or account edit form, because customers could then never give the value.
 
 ## Admin
 
@@ -72,7 +72,7 @@ them in the admin order form too (see [Orders and stored data](07-orders-and-dat
 
 ## Customer attributes in the Hyvä Checkout
 
-Tick **Hyvä Checkout** in Show in Forms (needs Hyvä Checkout and the companion module). Three more settings apply, listed below the Show in Forms
+Tick **Hyvä Checkout** in Show in Forms (needs Hyvä Checkout and the companion module). Four more settings apply, listed below the Show in Forms
 field (they are always shown, and greyed out while Hyvä Checkout is not ticked):
 
 | Setting | Meaning |
@@ -113,6 +113,7 @@ How it behaves:
   typed values fill the attributes that cart has no value for.
 - Attributes not ticked for the checkout keep working as before: their value is read from the customer when a logged-in customer
   places an order.
+- An order created in the admin or through the API takes the account value also for attributes shown in the checkout: nobody typed them.
 
 ## Values only the admin may change
 

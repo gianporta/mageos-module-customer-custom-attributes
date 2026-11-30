@@ -51,7 +51,7 @@ A label per store view. Order displays use the label that was current when the o
 | Customer Groups | show only to the selected groups; empty means all groups, see [Dependencies and groups](06-dependencies.md) |
 | Save on Orders, Customer Cannot Change This Value, Show in Emails | customer attributes only, see [Customer attributes](04-customer-attributes.md) |
 | Customer Grid: Add to Customer Grid, Show Column by Default, Use in Grid Filters, Use in Grid Keyword Search | customer attributes only: core's flags of the admin customer grid (Customers > All Customers). Magento marks the customer grid index as invalid when "Add to Customer Grid" changes; rebuild it (`bin/magento indexer:reindex customer_grid`). The other three need "Add to Customer Grid" |
-| Position at Checkout Step, Checkout Sort Order, Prefill from Customer | customer attributes only, greyed out until "Hyvä Checkout" is ticked in Show in Forms, see [Customer attributes](04-customer-attributes.md) |
+| Position at Checkout Step, Checkout Sort Order, Prefill from Customer, Also Save to Customer Account | customer attributes only, greyed out until "Hyvä Checkout" is ticked in Show in Forms, see [Customer attributes](04-customer-attributes.md) |
 
 ![Storefront Properties tab of a customer attribute](images/attribute-storefront-properties.png)
 
@@ -75,7 +75,7 @@ A label per store view. Order displays use the label that was current when the o
 
 The admin customer and address forms always include every attribute.
 
-### Storefront Display ("Display As", Advanced tab)
+### Storefront Display ("Display As", Properties tab)
 
 For dropdown, yes/no and multiple select attributes: show a dropdown or yes/no as **radio buttons**, a multiple select as
 **checkboxes**. The stored data and the API do not change.
@@ -200,8 +200,11 @@ example to `multiselect` with `Magento\Eav\Model\Entity\Attribute\Backend\ArrayB
 ## Validation messages in the admin
 
 Saving checks, before anything is stored: a label is present, the code format and length, a duplicate code, reserved codes, a
-valid input type, unique option values, consistent length and date ranges, and that a dropdown has options. The same checks run
-by AJAX when you click Save.
+valid input type, a whole-number sort order, unique option values, consistent length and date ranges, that a dropdown has options and
+that the options belong to the attribute (a page left open while another admin changed the options must be reloaded). For customer
+attributes it also refuses settings that cannot work together: "Customer Cannot Change This Value" with "Values Required" in the
+registration or account forms, with "Also Save to Customer Account" or with "Show in Emails"; "Also Save to Customer Account" without
+"Hyvä Checkout" in Show in Forms; "Show in Emails" with "Save on Orders" off. The same checks run by AJAX when you click Save.
 
 Warnings (the attribute is saved, but something will not work):
 - **Reserved code** (grid): the code is also a field of the customer, the cart or the order. Only a data patch can create such a code.

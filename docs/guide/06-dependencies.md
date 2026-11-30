@@ -25,7 +25,7 @@ checkout the group of the quote is used (0 for guests).
 
 | Place | Behaviour |
 |---|---|
-| Hyvä account forms (customer and address) | the field is hidden and disabled; a dependent field appears for its option. A value posted for a hidden field anyway is not saved (the stored value stays) |
+| Hyvä account forms (customer and address) | the field is hidden and disabled; a dependent field appears for its option. A hidden field keeps its stored value when the form is saved (a new address or customer gets none, not 0), also when a value is posted for it anyway |
 | Hyvä Checkout address forms | dependent fields show and hide **instantly** as the customer changes the parent; the server also clears hidden values. A group-restricted field is not rendered |
 | Checkout sections for customer attributes | same, also when parent and dependent are in different sections or on different steps |
 | Order placement (server) | hidden attributes are not required and their values are not kept on the order, whatever way the values arrived (browser, REST, admin) |

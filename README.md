@@ -15,16 +15,18 @@ Knockout or RequireJS on the storefront.
 
 **Stores → Attributes → Customer Attributes** and **Customer Address Attributes** (own ACL resource each).
 
-- Grid of the user-defined attributes with filters and sorting: code, default label, input type, required, enabled, sort order.
+- Grid of the user-defined attributes with filters and sorting: code, default label, input type, required, enabled, shown in, sort order.
+  The grid warns about required attributes customers cannot fill in and about reserved codes.
 - Create, edit, delete. Mass actions: enable, disable, delete selected attributes. System attributes are not listed and cannot be changed here.
-- Input types: text field, text area, date, yes/no, dropdown, multiple select. Dropdown and yes/no attributes can be shown as **radio buttons** and multiple select attributes as **checkboxes** ("Display As" on the Advanced tab); the data and the API stay those of a standard dropdown or multiple select.
+- Input types: text field, text area, date, yes/no, dropdown, multiple select. Dropdown and yes/no attributes can be shown as **radio buttons** and multiple select attributes as **checkboxes** ("Display As" on the Properties tab); the data and the API stay those of a standard dropdown or multiple select.
 - **Properties** tab: default label, attribute code, input type, required, default value (text, text area, yes/no), options for
   dropdown and multiple select (per store view labels, default option, drag to sort), input validation.
 - Input validation: letters/numbers, numbers, letters, URL, email or length only; minimum and maximum text length; minimum and
   maximum date for date attributes.
 - **Manage Labels** tab: label per store view. **Storefront Properties** tab: enabled, sort order and the forms the attribute
   is shown in (customer: registration, account edit, admin order create; address: checkout and registration address forms,
-  address book). The admin forms always include the attribute.
+  address book). The admin forms always include the attribute. Customer attributes also have the core **customer grid** flags (column,
+  shown by default, filter, keyword search).
 - AJAX validation before saving: required label, code format (lowercase letters, digits, underscores, starts with a letter,
   at most 51 characters for customer and 60 for address attributes), duplicate code, codes that collide with columns of the
   customer, quote or order tables, valid input type, option values required and unique, consistent length and date ranges.
@@ -113,7 +115,7 @@ Hyvä Theme only; Luma is not supported. Layout files use the `hyva_` prefix so 
 - **Validation:** the attribute rules (required, text length, numeric/letters/letters and numbers/email/URL, date range, allowed
   options) are enforced on the server when an order is placed (billing and shipping address) and when an order address is edited in the
   admin, not only in the browser. A rejected order names the address and the attribute.
-- **REST:** `custom_attributes` on the shipping and billing address of the guest and customer cart endpoints are stored on the quote and the order; the customer API (`customers/me`) reads and updates customer and address attributes.
+- **REST:** `custom_attributes` on the shipping and billing address of the guest and customer cart endpoints are stored on the quote and the order for the attributes in the Hyvä Checkout address forms (enabled for the website); other values are dropped. The customer API (`customers/me`) reads and updates customer and address attributes. Orders created in the admin or through the API take the customer attribute values from the account.
 - **API:** order addresses carry the ordered values in the extension attribute `custom_attribute_values` (code, label, input type, value,
   value label) in the order and order address repositories and their REST endpoints.
 

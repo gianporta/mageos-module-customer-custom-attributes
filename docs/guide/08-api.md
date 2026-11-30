@@ -32,8 +32,9 @@ any other attribute (one shown only in the admin or the address book, or disable
 customer cannot set it. The same applies to the values a saved address brings along.
 
 Customer attributes have no cart endpoint: for a logged-in customer they are read from the customer account when the order is
-placed (attributes shown in the Hyvä Checkout come from the checkout form instead). A required checkout attribute does not block
-REST orders.
+placed, also those shown in the Hyvä Checkout (nobody typed them). A required checkout attribute does not block REST orders. An invoice,
+shipment or credit memo created through the API with `notify` sends its email with the "Additional Information" section, like one
+created in the admin.
 
 ## Customers
 

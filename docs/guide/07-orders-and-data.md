@@ -90,4 +90,4 @@ FROM mageos_cca_order_value
 WHERE order_id = (SELECT MAX(entity_id) FROM sales_order);
 ```
 
-There are no order grid columns or filters for the values in this version.
+The order grid has no columns or filters for these values.

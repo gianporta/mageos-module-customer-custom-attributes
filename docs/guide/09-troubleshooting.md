@@ -112,5 +112,6 @@ Magewire.
 
 **Is Luma supported?** No, the storefront integration is for Hyvä.
 
-**Can I export the values?** There are no grid columns or filters; read them with the order API or SQL
+**Can I export the values?** Customer attribute values can be added to the admin customer grid ("Customer Grid" on the Storefront
+Properties tab) and exported from there. The values stored on orders have no order grid columns: read them with the order API or SQL
 ([Orders and stored data](07-orders-and-data.md)).
