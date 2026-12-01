@@ -32,8 +32,9 @@ any other attribute (one shown only in the admin or the address book, or disable
 customer cannot set it. The same applies to the values a saved address brings along.
 
 Customer attributes have no cart endpoint: for a logged-in customer they are read from the customer account when the order is
-placed (attributes shown in the Hyvä Checkout come from the checkout form instead). A required checkout attribute does not block
-REST orders.
+placed, also those shown in the Hyvä Checkout (nobody typed them). A required checkout attribute does not block REST orders. An invoice,
+shipment or credit memo created through the API with `notify` sends its email with the "Additional Information" section, like one
+created in the admin.
 
 ## Customers
 
@@ -44,6 +45,11 @@ For a customer attribute that only the merchant may set (a price level, an ERP i
 the value sent with a customer token or without a token (`PUT /V1/customers/me`, `POST /V1/customers`, GraphQL `updateCustomer` and
 `createCustomer`) is ignored, and admin and integration tokens still write it. Address attributes have no such setting: keep values
 that only the merchant may set out of address attributes, or check them where they are used.
+
+A required customer attribute is checked by Magento on every customer save, also through the API: `PUT /V1/customers/me`,
+`PUT /V1/customers/:id` and `POST /V1/customers` are refused (HTTP 400, the message names the attribute) while it has no value. Send the
+value with the customer, or fill it for existing customers before making the attribute required (see "Making an attribute required when
+customers already exist" in [Customer attributes](04-customer-attributes.md)).
 
 ## Reading orders
 

@@ -45,7 +45,12 @@ and a multiple select as **checkboxes**; the stored data stays that of a standar
   deleted later.
 - **Address text:** the values appear after the standard address lines in checkout cards, the account, order pages, emails, PDFs
   and admin views.
-- **Checkout sections for customer attributes** with position, sort order and prefill from the customer.
+- **Checkout sections for customer attributes** with position, sort order, prefill from the customer and, optionally, saving the typed
+  value to the account.
+- **Customer attribute settings:** keep a value out of the orders (Save on Orders), let only the merchant change it (Customer Cannot
+  Change This Value), list it in the order, invoice, shipment and credit memo emails (Show in Emails), and add it to the admin
+  customer grid.
+- **Warnings in the admin** for required attributes customers cannot fill in, reserved codes and input types of other modules.
 - **Admin orders:** values can be entered when creating an order and edited with "Edit Order Address".
 - **REST:** values on cart addresses and customers, and on orders as extension attributes.
 - **No runtime schema changes:** all tables are declared in `db_schema.xml`.
@@ -65,5 +70,5 @@ and a multiple select as **checkboxes**; the stored data stays that of a standar
 
 ## Not included
 
-Multiline fields, file and image attributes, GraphQL, import/export of attribute definitions, grid columns or filters for the
-values, and an "Update my account" button in the checkout.
+Multiline fields, file and image attributes, GraphQL, import/export of attribute definitions, order grid columns or filters for the
+ordered values, and an "Update my account" button in the checkout.

@@ -38,6 +38,33 @@ by its alias:
 Do not copy single fields into the template by hand: they would lose the validation, the rules and the groups, and a field of an attribute
 that the customer cannot change would be printed again. Which attributes appear is still decided by **Show in Forms**.
 
+## Making an attribute required when customers already exist
+
+Example: a **VAT number** added to the registration and account edit forms with **Values Required** = Yes. New customers give it when they
+register; customers who registered before have no value. Magento (core, not this module) then behaves like this for them:
+
+| What the customer does | What happens |
+|---|---|
+| Logs in, uses the address book, subscribes to the newsletter, resets the password | works as before |
+| Opens the checkout | Magento sends the customer to **Account Information** with the message *The "VAT number" attribute value is empty. Set the attribute and try again.* After saving the value there, the checkout opens normally and the order gets the value from the account. The customer is asked only once. |
+| Saves Account Information | the field is required, so the form asks for it |
+| Changes the account through the API (`PUT /V1/customers/me`) | refused until the value is given |
+
+In the admin and for integrations:
+- **Admin:** a customer without the value cannot be saved in the admin until the field is filled.
+- **Imports and scripts** that create or save customers through Magento's customer repository are refused without the value.
+- **Admin-created orders** take the value from the account; the customer needs one first.
+- **Guests** have no account: if they must give the value too, also give the attribute a **Checkout Position** (see below). Logged-in
+  customers then see the field in the checkout as well, prefilled with their account value.
+
+Before switching "Values Required" on, decide between:
+- **Filling the value for existing customers first** (an import, a data patch or the admin), so nobody is stopped at the checkout, or
+- **letting customers give it at their next checkout**, through the redirect described above (the message is Magento's own).
+
+"Values Required" applies everywhere the attribute is shown and to every customer save: an attribute is either required or optional,
+in the registration and account forms, the admin and the checkout alike. The attribute grid warns when a required attribute is missing
+from the registration or account edit form, because customers could then never give the value.
+
 ## Admin
 
 Customer attributes are always part of the admin customer edit form. Tick **Admin Order Create (Account Information)** to show
@@ -45,7 +72,7 @@ them in the admin order form too (see [Orders and stored data](07-orders-and-dat
 
 ## Customer attributes in the Hyvä Checkout
 
-Tick **Hyvä Checkout** in Show in Forms (needs Hyvä Checkout and the companion module). Three more settings apply, listed below the Show in Forms
+Tick **Hyvä Checkout** in Show in Forms (needs Hyvä Checkout and the companion module). Four more settings apply, listed below the Show in Forms
 field (they are always shown, and greyed out while Hyvä Checkout is not ticked):
 
 | Setting | Meaning |
@@ -86,6 +113,7 @@ How it behaves:
   typed values fill the attributes that cart has no value for.
 - Attributes not ticked for the checkout keep working as before: their value is read from the customer when a logged-in customer
   places an order.
+- An order created in the admin or through the API takes the account value also for attributes shown in the checkout: nobody typed them.
 
 ## Values only the admin may change
 

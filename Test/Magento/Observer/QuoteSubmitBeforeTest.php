@@ -25,6 +25,7 @@ use Magento\Framework\App\State;
 use Magento\Framework\DataObject;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Quote\Model\Quote;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  */
 class QuoteSubmitBeforeTest extends TestCase
 {
+    private ?DataObject $order = null;
+
     /**
      * @param array<string, array<string, mixed>> $rulesByCode validate rules of every attribute, by code
      * @param array<string, string> $values the values the customer has
@@ -45,7 +48,7 @@ class QuoteSubmitBeforeTest extends TestCase
      * @param bool $companionOn the companion module with the checkout sections is enabled
      * @return list<array<string, mixed>> the snapshot rows put on the order
      */
-    private function rows(array $rulesByCode, array $values, array $checkoutCodes = [], array $messages = [], string $area = Area::AREA_FRONTEND, array $quoteData = [], array $typed = [], bool $companionOn = true): array
+    private function rows(array $rulesByCode, array $values, array $checkoutCodes = [], array $messages = [], ?string $area = Area::AREA_FRONTEND, array $quoteData = [], array $typed = [], bool $companionOn = true): array
     {
         $attributes = [];
         foreach ($rulesByCode as $code => $rules) {
@@ -77,7 +80,10 @@ class QuoteSubmitBeforeTest extends TestCase
         $checkout->method('getOrderValues')->willReturn($typed);
         $checkout->method('validate')->willReturn($messages);
         $state = $this->createStub(State::class);
-        $state->method('getAreaCode')->willReturn($area);
+        // null: no area is set (the command line, a setup script), State throws
+        $area === null
+            ? $state->method('getAreaCode')->willThrowException(new LocalizedException(__('Area code is not set')))
+            : $state->method('getAreaCode')->willReturn($area);
         $modules = $this->createStub(ModuleManager::class);
         $modules->method('isEnabled')->willReturn($companionOn);
 
@@ -93,10 +99,10 @@ class QuoteSubmitBeforeTest extends TestCase
             $modules,
             new ValidateRulesBuilder()
         );
-        $order = new DataObject(['store_id' => 1]);
+        $order = $this->order = new DataObject(['store_id' => 1]);
         // the quote's customer fields are magic getters: a real quote without its constructor reads them from its data
         $quote = (new \ReflectionClass(Quote::class))->newInstanceWithoutConstructor();
-        $quote->setData(['customer_id' => 7, 'customer_group_id' => 1] + $quoteData);
+        $quote->setData($quoteData + ['customer_id' => 7, 'customer_group_id' => 1]);
         $observer->execute(new Observer(['event' => new Event(['order' => $order, 'quote' => $quote])]));
 
         return (array) $order->getData(QuoteSubmitBefore::DATA_KEY);
@@ -190,5 +196,42 @@ class QuoteSubmitBeforeTest extends TestCase
 
         $rows = $this->rows(['a' => []], ['a' => 'account a'], ['a'], [], Area::AREA_FRONTEND, [], [], false);
         self::assertSame(['a' => 'account a'], $this->valuesOf($rows), 'the companion module is disabled');
+    }
+
+    public function testAGuestOrderWithoutCheckoutAttributesIsLeftAlone(): void
+    {
+        $this->rows(['a' => []], ['a' => 'account value'], [], ['refused'], Area::AREA_FRONTEND, ['customer_id' => 0]);
+
+        self::assertFalse($this->order->hasData(QuoteSubmitBefore::DATA_KEY), 'no snapshot is written, no check runs');
+    }
+
+    public function testAGuestOrderTakesTheValuesTypedInTheCheckoutButNoAccountValue(): void
+    {
+        // the repository stub returns a customer for any id: a guest must not be looked up (customer id 0)
+        $rows = $this->rows(['typed' => [], 'account' => []], ['typed' => 'x', 'account' => 'not the guest\'s'], ['typed'], [], Area::AREA_FRONTEND, ['customer_id' => 0], ['typed' => 'typed by the guest']);
+
+        self::assertSame(['typed' => 'typed by the guest'], $this->valuesOf($rows));
+    }
+
+    public function testTheCheckoutCheckRunsOnlyForCheckoutAttributesOnTheStorefrontWithTheCompanion(): void
+    {
+        // no checkout attribute: nothing to check
+        $this->rows(['a' => []], ['a' => '1'], [], ['refused']);
+        // an admin-created order: the admin form has its own checks
+        $this->rows(['a' => []], ['a' => '1'], ['a'], ['refused'], Area::AREA_ADMINHTML);
+        // the companion is off: the checkout has no sections to fill in
+        $this->rows(['a' => []], ['a' => '1'], ['a'], ['refused'], Area::AREA_FRONTEND, [], [], false);
+        $this->addToAssertionCount(3);
+
+        $this->expectException(LocalizedException::class);
+        $this->rows(['a' => []], ['a' => '1'], ['a'], ['refused']);
+    }
+
+    public function testWithoutAnAreaTheAccountValueIsUsed(): void
+    {
+        // neither the admin's customer_<code> data on the quote nor the typed checkout value: an order placed from a script
+        $rows = $this->rows(['a' => []], ['a' => 'account value'], ['a'], ['refused'], null, ['customer_a' => 'from the quote'], ['a' => 'typed']);
+
+        self::assertSame(['a' => 'account value'], $this->valuesOf($rows));
     }
 }

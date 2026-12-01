@@ -34,6 +34,9 @@ declare(strict_types=1);
  *   php dev/e2e/fixtures.php send-async-emails   sends the waiting order, invoice, shipment and credit memo emails, as the cron jobs do
  *   php dev/e2e/fixtures.php set-translation <locale> <text> <translation|--delete>   a translation of a locale in the database (core's
  *                                     inline translation table, all store views: the admin area reads only those); --delete removes it
+ *   php dev/e2e/fixtures.php password-reset <email>   the password reset of a customer through core's AccountManagement, as the forgot-password form and
+ *                                     the reset link call it (the bench's form has a CAPTCHA): request (mail sent), then the reset itself
+ *                                     with a token set for the test and a new password (E2E_CUSTOMER_PASSWORD + "Rx9"); JSON {request, reset}
  *   php dev/e2e/fixtures.php purge       delete the orders, quotes and customers of test runs (e-mail like %e2e%@example.com)
  *
  * Run it from the Magento root (or set MAGENTO_ROOT). The test customer's password is read from the environment variable
@@ -63,7 +66,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $command = $argv[1] ?? '';
-if (!in_array($command, ['seed', 'teardown', 'status', 'purge', 'delete-option', 'delete-attribute', 'set-customer', 'drop-quotes', 'set-attribute', 'delete-created', 'create-attributes', 'set-admin', 'delete-admin', 'secret-key', 'set-address', 'quote-address-saves', 'set-website', 'create-customer', 'bulk-attributes', 'bulk-addresses', 'bulk-clean', 'ensure-stock', 'set-visible-all', 'set-customer-group', 'rename-option', 'set-stock', 'add-form', 'create-raw-attribute', 'quote-snapshot', 'set-email-section', 'set-async-email', 'send-async-emails', 'set-translation'], true)) {
+if (!in_array($command, ['seed', 'teardown', 'status', 'purge', 'delete-option', 'delete-attribute', 'set-customer', 'drop-quotes', 'set-attribute', 'delete-created', 'create-attributes', 'set-admin', 'delete-admin', 'secret-key', 'set-address', 'quote-address-saves', 'set-website', 'create-customer', 'bulk-attributes', 'bulk-addresses', 'bulk-clean', 'ensure-stock', 'set-visible-all', 'set-customer-group', 'rename-option', 'set-stock', 'add-form', 'create-raw-attribute', 'quote-snapshot', 'set-email-section', 'set-async-email', 'send-async-emails', 'set-translation', 'password-reset'], true)) {
     fwrite(STDERR, "Usage: php dev/e2e/fixtures.php seed|teardown|status|purge|delete-option <code> <label>|delete-attribute <code>|set-customer <email> <code=value>...|delete-created <code>|drop-quotes <email>|set-attribute <code> required=0|1 forms=a,b\n");
     exit(2);
 }
@@ -853,6 +856,31 @@ if ($command === 'set-translation') {
     }
     $objectManager->get(\Magento\Framework\App\Cache\TypeListInterface::class)->cleanType('translate');
     echo "ok\n";
+    exit(0);
+}
+
+if ($command === 'password-reset') {
+    $email = (string) ($argv[2] ?? '');
+    $customer = $email === '' ? null : $findCustomer($email);
+    if ($customer === null) {
+        fwrite(STDERR, "Usage: password-reset <email of an existing customer>\n");
+        exit(2);
+    }
+    $accounts = $objectManager->get(\Magento\Customer\Api\AccountManagementInterface::class);
+    $result = ['request' => 'ok', 'reset' => 'ok'];
+    try {
+        $accounts->initiatePasswordReset($email, \Magento\Customer\Model\AccountManagement::EMAIL_RESET, (int) $customer->getWebsiteId());
+    } catch (\Throwable $e) {
+        $result['request'] = get_class($e) . ': ' . $e->getMessage();
+    }
+    try {
+        $token = bin2hex(random_bytes(16));
+        $accounts->changeResetPasswordLinkToken($objectManager->get(CustomerRepositoryInterface::class)->getById((int) $customer->getId()), $token);
+        $accounts->resetPassword($email, $token, (string) getenv('E2E_CUSTOMER_PASSWORD') . 'Rx9');
+    } catch (\Throwable $e) {
+        $result['reset'] = get_class($e) . ': ' . $e->getMessage();
+    }
+    echo json_encode($result), "\n";
     exit(0);
 }
 

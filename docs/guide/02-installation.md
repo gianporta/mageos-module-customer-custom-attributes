@@ -33,6 +33,9 @@ Attributes made by another module or by data patches become visible to the modul
    [Managing attributes](03-managing-attributes.md)).
 6. A theme that hardcodes the registration or account edit form must print the module's fields, see
    [Customer attributes](04-customer-attributes.md).
+7. Before making an attribute required, decide how customers who have no value yet will give it: Magento sends them from the checkout
+   to Account Information until they do, and the admin cannot save them meanwhile. See "Making an attribute required when customers
+   already exist" in [Customer attributes](04-customer-attributes.md).
 
 ## Hyvä styles
 

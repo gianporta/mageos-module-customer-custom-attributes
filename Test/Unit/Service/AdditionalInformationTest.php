@@ -94,4 +94,15 @@ class AdditionalInformationTest extends TestCase
     {
         self::assertSame('', $this->info->html('Additional Information', []));
     }
+
+    public function testOnlyADateAttributeIsCutToTheDay(): void
+    {
+        $rows = $this->info->rows([
+            $this->row('note', 'Note', '2026-05-10 delivery at the back door'),
+            $this->row('day', 'Day', '2026-05-10 00:00:00', null, 'date'),
+        ], ['note', 'day']);
+
+        self::assertSame('2026-05-10 delivery at the back door', $rows[0]['text'], 'a text that starts like a date stays whole');
+        self::assertSame('2026-05-10', $rows[1]['text']);
+    }
 }

@@ -71,6 +71,14 @@ Magento checks every required customer attribute whenever a customer is saved, a
 about such attributes ("required, but customers cannot fill them in"). Show the attribute in the registration and account edit forms, or make it
 optional. The same happens with a required attribute set to "Customer Cannot Change This Value".
 
+## The checkout sends a customer to Account Information
+
+The message *The "X" attribute value is empty. Set the attribute and try again.* comes from Magento: before the checkout opens, it checks
+the logged-in customer against every required customer attribute. A customer who registered before the attribute became required has no
+value. Saving it in Account Information ends it (the checkout opens again). To avoid it, fill the value for existing customers first, or
+make the attribute optional. See "Making an attribute required when customers already exist" in
+[Customer attributes](04-customer-attributes.md).
+
 ## A prefilled field is filled again after clearing it
 
 Prefill runs at every page load and fills empty fields. Switch "Prefill from Customer" off for the attribute if this is not wanted.
@@ -105,5 +113,6 @@ Magewire.
 **Is Luma supported?** Yes, the account forms and the address forms of the Luma checkout; customer attributes in their own checkout
 sections need Hyvä Checkout. See [Luma](10-luma.md).
 
-**Can I export the values?** There are no grid columns or filters; read them with the order API or SQL
+**Can I export the values?** Customer attribute values can be added to the admin customer grid ("Customer Grid" on the Storefront
+Properties tab) and exported from there. The values stored on orders have no order grid columns: read them with the order API or SQL
 ([Orders and stored data](07-orders-and-data.md)).

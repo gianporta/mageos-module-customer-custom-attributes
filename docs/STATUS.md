@@ -29,7 +29,7 @@ listed one by one in [TESTING.md](TESTING.md); the code map is in [ARCHITECTURE.
 - **Saved address missing a required attribute:** checkout notice with an edit link, clear place-order message.
 - **API:** `custom_attributes` on cart addresses and `customers/me`; extension attributes `custom_attribute_values` (order addresses)
   and `customer_attribute_values` (orders).
-- **Release tooling:** `dev/check.sh` (233 unit tests of `Service/` and the schema whitelist), `phpunit.magento.xml.dist` (adapter tests of plugins and observers, run in a
+- **Release tooling:** `dev/check.sh` (251 unit tests of `Service/` and the schema whitelist), `phpunit.magento.xml.dist` (adapter tests of plugins and observers, run in a
   Magento install and in CI), `phpstan.neon.dist` (level 5), `i18n/en_US.csv`, `CHANGELOG.md`,
   `.github/workflows/ci.yml`, `Setup/Uninstall` (drops the tables and form assignments; attributes stay).
 
@@ -82,4 +82,22 @@ that become required after addresses exist.
   stay optional. Rule: a visible field must have a value on the quote when the order is placed (a prefilled value counts). Tests: unit
   (flag on, empty, hidden, virtual cart), adapter (field attributes), browser (guest and logged-in checkout refuse the order; the
   admin customer save still works without the value).
+  Findings of 2026-11-30 (CUS14), to keep in mind for this design:
+  - With core's "Values Required" a merchant already gets "ask once": core's checkout controller validates the logged-in customer before
+    the checkout opens (`Magento\Checkout\Controller\Action::_preDispatchValidateCustomer()`, also used by Hyvä Checkout) and sends a
+    customer without the value to Account Information with core's message "The "…" attribute value is empty. Set the attribute and try
+    again."; once saved there, the checkout opens and the order takes the account value. For such a customer, login, the newsletter,
+    the address book and the password reset keep working (core skips its customer check there); `PUT /V1/customers/me`, creating a
+    customer without the value and the admin customer save are refused until it is given.
+  - So this setting is only needed when a shop wants the value asked in the checkout itself (and from guests) without core's required
+    flag. It could then also be shown only while the account has no value (hidden for a customer whose account has it, a posted value
+    ignored, the order taking the account value, "Also Save to Customer Account" filling the account the first time).
+  - Small options next to core's behaviour, not scheduled: a clearer message than core's and a link back to the checkout after saving
+    Account Information; showing a checkout field to guests only.
+- **Validate only the checkout sections that were shown.** Required customer attributes are checked at order placement whenever the
+  companion module is enabled. A custom checkout layout that removes a section (while the companion stays enabled) still has that
+  section's required attributes checked, so the order is refused without a field to fill in. Tracking which sections rendered would
+  close it.
+- **PHPStan in the companion's CI.** The companion has `phpstan.neon.dist`, but public CI cannot install Hyvä Checkout; stubs for the
+  few Hyvä interfaces it uses would let CI catch signature changes between Checkout releases.
 
