@@ -36,6 +36,13 @@ For what the module does, see the [user guide](docs/guide/README.md).
   `etc/module.xml` lists every Magento module the code depends on in its sequence.
 
 ### Fixed
+- A required customer attribute that a dependency rule or a customer group hides, and that has no value, sent the customer from the
+  checkout to Account Information, where the hidden field cannot be filled: core validates the whole customer before the checkout
+  opens (`AccountManagement::validate()`) and asks for every required attribute. The hidden attribute is not required there either
+  (`Plugin/EavBackendRequiredForHiddenAttribute`), like in the forms. Found in the review of the Luma pull request.
+- A required customer or address attribute hidden by a rule or group stayed required when the requirement came from the website
+  ("Required: Yes" on the Websites tab): core reads the website's flag before the attribute's own. Both flags are switched off and
+  restored together (`Model/Attribute/RequiredFlag`).
 - Dates typed in the storefront account forms (registration, Account Information, address book) were not saved in locales whose short
   date format is not ISO (it_IT, de_DE, fr_FR, en_GB and others): core's date filter cannot read the YYYY-MM-DD value of a native date input.
 - A dropdown hidden by a rule in the storefront account forms was saved as 0 (core puts false into form fields that were not sent),

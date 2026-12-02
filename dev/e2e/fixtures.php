@@ -14,7 +14,7 @@ declare(strict_types=1);
  *   php dev/e2e/fixtures.php status      list what exists
  *   php dev/e2e/fixtures.php delete-option <code> <option label>   delete one option of a fixture attribute, like the admin does
  *   php dev/e2e/fixtures.php delete-attribute <code>              delete one fixture attribute, like the admin does
- *   php dev/e2e/fixtures.php create-attributes <customer|address> [--forms=a,b] [--position=payment_above] [--label=text] [--input=select --options=A,B] [--source=Class] [--snapshot=0] [--admin-only] [--show-in-email[=order,invoice,shipment,creditmemo]] [--save-to-account] <code>...   create plain optional text attributes (codes start with e2e_), label "ADM <code>", in these forms (default: the account / address book form); remove them with delete-created
+ *   php dev/e2e/fixtures.php create-attributes <customer|address> [--forms=a,b] [--position=payment_above] [--label=text] [--input=select --options=A,B] [--source=Class] [--snapshot=0] [--admin-only] [--show-in-email[=order,invoice,shipment,creditmemo]] [--save-to-account] [--required] [--groups=2] <code>...   create plain text attributes (optional unless --required; --groups limits them to customer groups) (codes start with e2e_), label "ADM <code>", in these forms (default: the account / address book form); remove them with delete-created
  *   php dev/e2e/fixtures.php set-admin <username> <resource,...>   create or change a test admin (username starts with e2e_acl) whose role allows only these ACL resources (E2E_CUSTOMER_PASSWORD is its password); delete-admin <username> removes it
  *   php dev/e2e/fixtures.php secret-key <route/controller/action> <form key>   the admin URL secret key of an action for a session (what Magento puts into its links), to open a screen no link leads to
  *   php dev/e2e/fixtures.php delete-created <code>                delete an attribute a test created through the admin (its code starts with e2e_, or it has the label "ADM reserved column" of the ADM11 reserved-code test; any entity), no error when absent
@@ -337,9 +337,15 @@ if ($command === 'create-attributes') {
     $adminOnly = false;
     $showInEmail = false;
     $saveToAccount = false;
+    $required = false;
+    $groups = [];
     $codes = [];
     foreach (array_slice($argv, 3) as $argument) {
-        if (str_starts_with($argument, '--forms=')) {
+        if ($argument === '--required') {
+            $required = true; // "Values Required"
+        } elseif (str_starts_with($argument, '--groups=')) {
+            $groups = array_map('intval', array_filter(explode(',', substr($argument, 9)))); // customer group restriction (ids)
+        } elseif (str_starts_with($argument, '--forms=')) {
             $forms = array_values(array_filter(explode(',', substr($argument, 8))));
         } elseif (str_starts_with($argument, '--position=')) {
             $position = substr($argument, 11);
@@ -370,6 +376,7 @@ if ($command === 'create-attributes') {
         }
         // the admin form refuses a dropdown without options, so a source model is put in place after the save, and the option rows go
         $seedAttribute(['entity' => $entity, 'code' => $code, 'label' => $label ?? 'ADM ' . $code, 'input' => $input, 'forms' => $forms]
+            + ($required ? ['required' => true] : []) + ($groups !== [] ? ['groups' => $groups] : [])
             + ($options !== [] || $source !== '' ? ['options' => $options !== [] ? $options : ['placeholder']] : [])
             + ($position !== null ? ['checkout' => ['position' => $position, 'sort' => 5, 'prefill' => false]] : [])
             + (($snapshot !== null || $adminOnly || $showInEmail || $saveToAccount) ? ['rules' => ($snapshot !== null ? ['save_on_order' => $snapshot] : [])
@@ -892,6 +899,10 @@ if ($command === 'set-website') {
         if ($candidate['code'] === $code) {
             $definition = $candidate;
         }
+    }
+    if ($definition === null && preg_match('/^e2e_(a|c)_/', $code, $kind) === 1) {
+        // an attribute a test created (create-attributes)
+        $definition = ['entity' => $kind[1] === 'a' ? 'address' : 'customer', 'code' => $code];
     }
     $attribute = $definition === null ? null : $findAttribute($definition['entity'], $code);
     if ($attribute === null || $websiteId <= 0) {

@@ -120,7 +120,11 @@ Learned the hard way; check them before "simplifying":
   key (admin order create).
 - Core validates saved addresses and saved customers (account information form, registration, admin) with the EAV data models, which
   would reject a required attribute that is hidden by a rule or a group restriction: `Plugin/EavDataRequiredForHiddenAttribute`
-  relaxes it, for address and customer attributes. A hidden field is disabled in the browser, so the form does not send it and core
+  relaxes it, for address and customer attributes. The same rule applies to core's backend validation of a whole customer
+  (`Eav\Validator\Attribute\Backend`, used by `AccountManagement::validate()`, which core's checkout controller runs before the
+  checkout opens; the Hyvä Checkout and the Luma checkout both go through it): `Plugin/EavBackendRequiredForHiddenAttribute`.
+  A customer attribute loaded for a website reads the website's "Required" (`scope_is_required`) before `is_required`, so both
+  plugins switch both flags with `Model/Attribute/RequiredFlag` and put them back. A hidden field is disabled in the browser, so the form does not send it and core
   passes `false` as the value. Core wraps validation messages of the shipping-information endpoint into a generic text.
 - Core also validates every required attribute of the address book form (`customer_address_edit`) on the quote address at the
   checkout. A required attribute that is in that form but not in the Hyvä Checkout address forms can never be filled, so no order can
