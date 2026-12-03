@@ -36,6 +36,9 @@ For what the module does, see the [user guide](docs/guide/README.md).
   `etc/module.xml` lists every Magento module the code depends on in its sequence.
 
 ### Fixed
+- The Hyvä Checkout opened by its own URL (`/hyva_checkout/`) let a logged-in customer with an empty required customer attribute in,
+  while `/checkout/` sends that customer to Account Information (core checks the customer only in its own checkout controller). The
+  module now runs the same check, with core's message and redirect, on `/hyva_checkout/` too.
 - A required customer attribute that a dependency rule or a customer group hides, and that has no value, sent the customer from the
   checkout to Account Information, where the hidden field cannot be filled: core validates the whole customer before the checkout
   opens (`AccountManagement::validate()`) and asks for every required attribute. The hidden attribute is not required there either

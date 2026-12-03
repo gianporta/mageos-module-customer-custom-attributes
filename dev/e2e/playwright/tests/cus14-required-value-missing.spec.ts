@@ -5,7 +5,7 @@ import { accountValues, benchCommand, createWebsiteCustomer, deleteCreated, expe
  * CUS14: a customer attribute made required after customers exist (for example a VAT number added to the registration form). Core checks
  * every required attribute when the customer is saved, and its checkout controller validates the customer before the checkout opens.
  * This records what a customer without a value can still do: login, newsletter, a new address in the address book and the password
- * reset work; the checkout sends the customer to Account Information with core's message until the value is given; Account Information
+ * reset work; the checkout (also by its own URL /hyva_checkout/) sends the customer to Account Information with core's message until the value is given; Account Information
  * asks for it; PUT /V1/customers/me and creating a customer without the value are refused.
  */
 const VAT = 'e2e_c_vatreq';
@@ -77,6 +77,11 @@ test('CUS14: login, newsletter and address book work; the checkout sends the cus
     await expect(page).toHaveURL(/customer\/account\/edit/);
     await expect(page.locator('body')).toContainText(`The "ADM ${VAT}" attribute value is empty. Set the attribute and try again.`);
 
+    // the Hyvä Checkout's own URL skips core's check (its controller is not core's Onepage): the module runs the same check there
+    await page.goto('/hyva_checkout/');
+    await expect(page).toHaveURL(/customer\/account\/edit/);
+    await expect(page.locator('body')).toContainText(`The "ADM ${VAT}" attribute value is empty. Set the attribute and try again.`);
+
     // with the value given in Account Information the checkout opens
     await page.locator(`[name="${VAT}"]`).fill('IT12345678901');
     await page.locator('form[action*="editPost"] button[type="submit"]').click();
@@ -84,6 +89,8 @@ test('CUS14: login, newsletter and address book work; the checkout sends the cus
     await page.goto('/checkout/');
     await expect(page).toHaveURL(/\/checkout\/?$/);
     await expect(page.locator('[data-mageos-cca-customer]').first()).toBeAttached();
+    await page.goto('/hyva_checkout/');
+    await expect(page).toHaveURL(/\/hyva_checkout\/?$/);
 });
 
 test('CUS14: the password reset works without the required value', { tag: ['@CUS14'] }, async ({ page }) => {

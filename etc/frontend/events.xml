@@ -11,4 +11,9 @@
         <observer name="mageos_cca_register_for_hyva_config"
                   instance="MageOS\CustomerCustomAttributes\Observer\RegisterModuleForHyvaConfig"/>
     </event>
+    <!-- /hyva_checkout/ opened by its own URL: the customer check core runs before /checkout/ (Onepage::dispatch()) -->
+    <event name="controller_action_predispatch_hyva_checkout_index_index">
+        <observer name="mageos_cca_validate_customer_hyva_checkout"
+                  instance="MageOS\CustomerCustomAttributes\Observer\ValidateCustomerBeforeHyvaCheckout"/>
+    </event>
 </config>

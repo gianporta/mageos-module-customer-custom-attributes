@@ -37,6 +37,10 @@ test('CUS15: required, hidden by the group and empty: the checkout opens', { tag
     await expect(page).toHaveURL(/\/checkout\/?$/);
     await expect(page.locator('body')).not.toContainText('attribute value is empty');
     await expect(page.locator('[data-mageos-cca-customer]').first()).toBeAttached();
+    // the Hyvä Checkout's own URL runs the same check
+    await page.goto('/hyva_checkout/');
+    await expect(page).toHaveURL(/\/hyva_checkout\/?$/);
+    await expect(page.locator('body')).not.toContainText('attribute value is empty');
 });
 
 test('CUS15: optional, but required by the website override, hidden by the group: account and checkout work', { tag: ['@CUS15'] }, async ({ page }) => {
@@ -72,4 +76,6 @@ test('CUS15: the same attribute visible for the customer (Wholesale) and empty s
     await page.goto('/checkout/');
     await expect(page).toHaveURL(/customer\/account\/edit/);
     await expect(page.locator('body')).toContainText(`The "ADM ${CODE}" attribute value is empty. Set the attribute and try again.`);
+    await page.goto('/hyva_checkout/');
+    await expect(page).toHaveURL(/customer\/account\/edit/);
 });

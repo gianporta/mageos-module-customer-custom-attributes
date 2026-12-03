@@ -46,7 +46,7 @@ register; customers who registered before have no value. Magento (core, not this
 | What the customer does | What happens |
 |---|---|
 | Logs in, uses the address book, subscribes to the newsletter, resets the password | works as before |
-| Opens the checkout | Magento sends the customer to **Account Information** with the message *The "VAT number" attribute value is empty. Set the attribute and try again.* After saving the value there, the checkout opens normally and the order gets the value from the account. The customer is asked only once. |
+| Opens the checkout (`/checkout/`, also the Hyvä Checkout's own URL `/hyva_checkout/`) | Magento sends the customer to **Account Information** with the message *The "VAT number" attribute value is empty. Set the attribute and try again.* After saving the value there, the checkout opens normally and the order gets the value from the account. The customer is asked only once. |
 | Saves Account Information | the field is required, so the form asks for it |
 | Changes the account through the API (`PUT /V1/customers/me`) | refused until the value is given |
 

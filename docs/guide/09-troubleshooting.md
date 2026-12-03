@@ -74,7 +74,8 @@ optional. The same happens with a required attribute set to "Customer Cannot Cha
 ## The checkout sends a customer to Account Information
 
 The message *The "X" attribute value is empty. Set the attribute and try again.* comes from Magento: before the checkout opens, it checks
-the logged-in customer against every required customer attribute. A customer who registered before the attribute became required has no
+the logged-in customer against every required customer attribute (the module runs the same check when the Hyvä Checkout is opened by its own
+URL, `/hyva_checkout/`). An attribute hidden for the customer by a dependency rule or a customer group restriction does not count. A customer who registered before the attribute became required has no
 value. Saving it in Account Information ends it (the checkout opens again). To avoid it, fill the value for existing customers first, or
 make the attribute optional. See "Making an attribute required when customers already exist" in
 [Customer attributes](04-customer-attributes.md).

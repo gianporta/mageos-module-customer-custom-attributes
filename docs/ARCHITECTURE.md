@@ -124,7 +124,12 @@ Learned the hard way; check them before "simplifying":
   (`Eav\Validator\Attribute\Backend`, used by `AccountManagement::validate()`, which core's checkout controller runs before the
   checkout opens; the Hyvä Checkout and the Luma checkout both go through it): `Plugin/EavBackendRequiredForHiddenAttribute`.
   A customer attribute loaded for a website reads the website's "Required" (`scope_is_required`) before `is_required`, so both
-  plugins switch both flags with `Model/Attribute/RequiredFlag` and put them back. A hidden field is disabled in the browser, so the form does not send it and core
+  plugins switch both flags with `Model/Attribute/RequiredFlag` and put them back.
+- Core runs that customer validation only in `Checkout\Controller\Onepage::dispatch()` (`/checkout/`). Hyvä's own controller
+  (`/hyva_checkout/`) extends `Checkout\Controller\Action`, so opened by its URL it skipped the check.
+  `Observer/ValidateCustomerBeforeHyvaCheckout` (event `controller_action_predispatch_hyva_checkout_index_index`, frontend) runs the
+  same `AccountManagement::validate()` with core's messages and redirect to `customer/account/edit`; a request forwarded from
+  `/checkout/` (core already checked it) is left alone. No Hyvä class is used, so the event simply never fires without Hyvä Checkout. A hidden field is disabled in the browser, so the form does not send it and core
   passes `false` as the value. Core wraps validation messages of the shipping-information endpoint into a generic text.
 - Core also validates every required attribute of the address book form (`customer_address_edit`) on the quote address at the
   checkout. A required attribute that is in that form but not in the Hyvä Checkout address forms can never be filled, so no order can
