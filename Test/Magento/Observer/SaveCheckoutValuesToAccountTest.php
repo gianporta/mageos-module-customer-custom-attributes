@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace MageOS\CustomerCustomAttributes\Test\Magento\Observer;
 
+use MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSections;
 use MageOS\CustomerCustomAttributes\Model\Checkout\CustomerCheckoutAttributes;
 use MageOS\CustomerCustomAttributes\Model\CustomerAttributeProvider;
 use MageOS\CustomerCustomAttributes\Observer\SaveCheckoutValuesToAccount;
@@ -22,6 +23,7 @@ use Magento\Framework\App\Area;
 use Magento\Framework\App\State;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
+use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Quote\Model\Quote;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -107,6 +109,9 @@ class SaveCheckoutValuesToAccountTest extends TestCase
         $area === null
             ? $state->method('getAreaCode')->willThrowException(new \Magento\Framework\Exception\LocalizedException(__('Area code is not set')))
             : $state->method('getAreaCode')->willReturn($area);
+        // Hyvä Checkout with the companion module shows the sections in the storefront
+        $modules = $this->createStub(ModuleManager::class);
+        $modules->method('isEnabled')->willReturn(true);
 
         $quote = (new \ReflectionClass(Quote::class))->newInstanceWithoutConstructor();
         $quote->setData(['customer_id' => $customerId]);
@@ -120,7 +125,7 @@ class SaveCheckoutValuesToAccountTest extends TestCase
             new ValueNormalizer(),
             $factory,
             $resource,
-            $state,
+            new CheckoutSections($state, $modules),
             $logger
         ))->execute(new Observer(['event' => new Event(['quote' => $quote, 'order' => new \Magento\Framework\DataObject()])]));
     }

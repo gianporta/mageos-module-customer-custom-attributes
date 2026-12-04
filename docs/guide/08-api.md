@@ -78,3 +78,26 @@ are stable when the attribute changes later.
 
 `MageOS\CustomerCustomAttributes\Api\Data\AddressAttributeValueInterface` exposes `getAttributeCode()`, `getAttributeLabel()`,
 `getInputType()`, `getValue()` and `getValueLabel()`; it is used for both extension attributes.
+
+## Other checkouts
+
+The values typed in the customer attribute sections go on the order, and their required flag and rules are enforced, only when the
+order comes from a checkout that shows the sections. Every other order (admin, REST, GraphQL, a script) takes the values of the
+customer account. `MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSections` makes this decision: by default Hyvä Checkout
+with the companion module, in the storefront area.
+
+The integration module of another checkout stores the values the way the companion does
+(`Model\Checkout\CustomerCheckoutAttributes::saveValues()` for customer attributes, custom attributes of the quote addresses for
+address attributes) and adds a source that recognises its orders, for example one that places the order through GraphQL:
+
+```xml
+<type name="MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSections">
+    <arguments>
+        <argument name="sources" xsi:type="array">
+            <item name="my_checkout" xsi:type="object">Vendor\MyCheckout\Model\CheckoutSectionsSource</item>
+        </argument>
+    </arguments>
+</type>
+```
+
+The source implements `Model\Checkout\CheckoutSectionsSourceInterface::hasSections(Quote $quote): bool`.

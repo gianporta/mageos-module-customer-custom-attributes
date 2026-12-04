@@ -28,6 +28,10 @@ For what the module does, see the [user guide](docs/guide/README.md).
 - An attribute with an input type of another module opens with the type shown as "(not supported)" and a note; saving keeps the type.
 - Guide: installing on a store with existing attributes, a data patch recipe with the module's settings, keeping developer option values
   stable, and fields in a theme's own registration or account edit template.
+- Other checkouts: `Model\Checkout\CheckoutSections` decides whether an order comes from a checkout that shows the customer attribute
+  sections (Hyvä Checkout with the companion module by default). The integration of another checkout adds a source in `etc/di.xml`
+  (`CheckoutSectionsSourceInterface`), also one that places the order through GraphQL, so the values typed in it go on the order and
+  the account and their required flag and rules are enforced. See [Other checkouts](docs/guide/08-api.md#other-checkouts).
 
 ### Changed
 - The two order snapshot tables are no longer in the schema whitelist: `setup:upgrade` with the module disabled keeps them, and only

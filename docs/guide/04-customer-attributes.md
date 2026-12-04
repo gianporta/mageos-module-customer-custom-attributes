@@ -104,7 +104,8 @@ How it behaves:
 - **Required values** are checked before the order is placed: the order is blocked with a message such as *"CCA Customer Text" is a
   required value.* Orders placed through the REST API are not forced to supply them (the cart endpoints have no field for customer
   attributes), and neither are orders while the companion module `mage-os/module-customer-custom-attributes-hyva-checkout`, which
-  renders the sections, is disabled.
+  renders the sections, is disabled. Another checkout can show the sections too, through its own integration module (see
+  [Other checkouts](08-api.md#other-checkouts)).
 - A virtual-only cart has no shipping step: sections placed at a shipping position (above or below the shipping address or the
   shipping methods) are not shown and their attributes are not required there. Use a payment position or the order summary for
   attributes that must also be collected for virtual products.

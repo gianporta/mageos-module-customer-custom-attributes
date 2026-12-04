@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace MageOS\CustomerCustomAttributes\Observer;
 
+use MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSections;
 use MageOS\CustomerCustomAttributes\Model\Checkout\CustomerCheckoutAttributes;
 use MageOS\CustomerCustomAttributes\Model\CustomerAttributeProvider;
 use MageOS\CustomerCustomAttributes\Model\Dependency\VisibilityService;
@@ -21,24 +22,21 @@ use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
-use Magento\Framework\Module\Manager as ModuleManager;
 
 /**
  * Event sales_model_service_quote_submit_before: reads the customer's attribute values at the moment the order is placed
  * and puts them on the new order as snapshot rows (saved by OrderSaveAfter). Values typed into the admin order create
  * form win over the stored customer values. Attributes shown in the checkout (ticked for "Hyvä Checkout") take their value
  * from what the customer typed there (kept on the quote, guests included) and never from the customer account; in the
- * storefront their required flag and rules are enforced here, as long as the companion module that renders their sections is
- * enabled (without it the customer could not fill them in). Other attributes have no value for guests. The quote's customer_<code>
+ * storefront their required flag and rules are enforced here, as long as the order comes from a checkout that shows their
+ * sections (Model\Checkout\CheckoutSections: Hyvä Checkout with the companion module, or another checkout's integration).
+ * Other attributes have no value for guests. The quote's customer_<code>
  * data is read in the admin area only. An attribute whose
  * "Save on Orders" setting is off leaves no row.
  */
 class QuoteSubmitBefore implements ObserverInterface
 {
     public const DATA_KEY = 'mageos_cca_customer_values';
-
-    /** the companion module that renders the customer attribute sections of the checkout */
-    private const SECTIONS_MODULE = 'MageOS_CustomerCustomAttributesHyvaCheckout';
 
     public function __construct(
         private readonly CustomerAttributeProvider $attributeProvider,
@@ -49,7 +47,7 @@ class QuoteSubmitBefore implements ObserverInterface
         private readonly VisibilityService $visibility,
         private readonly CustomerCheckoutAttributes $checkoutAttributes,
         private readonly State $appState,
-        private readonly ModuleManager $moduleManager,
+        private readonly CheckoutSections $checkoutSections,
         private readonly ValidateRulesBuilder $rulesBuilder
     ) {
     }
@@ -64,7 +62,8 @@ class QuoteSubmitBefore implements ObserverInterface
         if ($attributes === [] || ($customerId <= 0 && $checkoutCodes === [])) {
             return;
         }
-        if ($checkoutCodes !== [] && $this->isStorefront() && $this->moduleManager->isEnabled(self::SECTIONS_MODULE)) {
+        $typedInCheckout = $this->checkoutSections->hasSections($quote);
+        if ($checkoutCodes !== [] && $typedInCheckout) {
             $messages = $this->checkoutAttributes->validate($quote);
             if ($messages !== []) {
                 throw new LocalizedException(__(implode(' ', array_unique($messages))));
@@ -80,9 +79,8 @@ class QuoteSubmitBefore implements ObserverInterface
         }
         $checkoutValues = $checkoutCodes === [] ? [] : $this->checkoutAttributes->getOrderValues($quote);
         $isAdmin = $this->isAdmin();
-        // Only the storefront checkout of the companion module puts values on the quote: there the typed value wins (an empty one stays
-        // empty). An admin-created order, an API order or a shop without the companion has none, so the account value is used.
-        $typedInCheckout = $this->isStorefront() && $this->moduleManager->isEnabled(self::SECTIONS_MODULE);
+        // Only a checkout with the sections puts values on the quote: there the typed value wins (an empty one stays empty). An
+        // admin-created order, an API order or a checkout without the sections has none, so the account value is used.
 
         $values = [];
         foreach ($attributes as $code => $attribute) {
@@ -128,15 +126,6 @@ class QuoteSubmitBefore implements ObserverInterface
     {
         try {
             return $this->appState->getAreaCode() === Area::AREA_ADMINHTML;
-        } catch (LocalizedException) {
-            return false;
-        }
-    }
-
-    private function isStorefront(): bool
-    {
-        try {
-            return $this->appState->getAreaCode() === Area::AREA_FRONTEND;
         } catch (LocalizedException) {
             return false;
         }

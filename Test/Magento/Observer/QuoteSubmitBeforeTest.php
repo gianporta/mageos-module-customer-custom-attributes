@@ -8,6 +8,8 @@ declare(strict_types=1);
 namespace MageOS\CustomerCustomAttributes\Test\Magento\Observer;
 
 use MageOS\CustomerCustomAttributes\Model\CustomerAttributeProvider;
+use MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSections;
+use MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSectionsSourceInterface;
 use MageOS\CustomerCustomAttributes\Model\Checkout\CustomerCheckoutAttributes;
 use MageOS\CustomerCustomAttributes\Model\Dependency\VisibilityService;
 use MageOS\CustomerCustomAttributes\Model\OptionLabels;
@@ -46,9 +48,10 @@ class QuoteSubmitBeforeTest extends TestCase
      * @param array<string, string> $quoteData data on the quote (the admin order create form puts customer_<code> there)
      * @param array<string, string> $typed the values typed in the checkout sections (on the quote)
      * @param bool $companionOn the companion module with the checkout sections is enabled
+     * @param bool|null $otherCheckout another checkout's source of CheckoutSections: whether it reports the sections (null: none)
      * @return list<array<string, mixed>> the snapshot rows put on the order
      */
-    private function rows(array $rulesByCode, array $values, array $checkoutCodes = [], array $messages = [], ?string $area = Area::AREA_FRONTEND, array $quoteData = [], array $typed = [], bool $companionOn = true): array
+    private function rows(array $rulesByCode, array $values, array $checkoutCodes = [], array $messages = [], ?string $area = Area::AREA_FRONTEND, array $quoteData = [], array $typed = [], bool $companionOn = true, ?bool $otherCheckout = null): array
     {
         $attributes = [];
         foreach ($rulesByCode as $code => $rules) {
@@ -96,7 +99,7 @@ class QuoteSubmitBeforeTest extends TestCase
             $visibility,
             $checkout,
             $state,
-            $modules,
+            new CheckoutSections($state, $modules, $otherCheckout === null ? [] : ['other' => $this->source($otherCheckout)]),
             new ValidateRulesBuilder()
         );
         $order = $this->order = new DataObject(['store_id' => 1]);
@@ -196,6 +199,26 @@ class QuoteSubmitBeforeTest extends TestCase
 
         $rows = $this->rows(['a' => []], ['a' => 'account a'], ['a'], [], Area::AREA_FRONTEND, [], [], false);
         self::assertSame(['a' => 'account a'], $this->valuesOf($rows), 'the companion module is disabled');
+    }
+
+    public function testAnotherCheckoutWithTheSectionsCountsLikeTheCompanion(): void
+    {
+        // e.g. a checkout that places the order through GraphQL, without the companion
+        $rows = $this->rows(['a' => []], ['a' => 'account a'], ['a'], [], 'graphql', [], ['a' => 'typed'], false, true);
+        self::assertSame(['a' => 'typed'], $this->valuesOf($rows), 'the other checkout put the typed value on the quote');
+
+        $rows = $this->rows(['a' => []], ['a' => 'account a'], ['a'], [], 'graphql', [], ['a' => 'typed'], false, false);
+        self::assertSame(['a' => 'account a'], $this->valuesOf($rows), 'an order the other checkout did not place');
+
+        $this->expectException(LocalizedException::class);
+        $this->rows(['a' => []], ['a' => '1'], ['a'], ['refused'], 'graphql', [], [], false, true);
+    }
+
+    private function source(bool $hasSections): CheckoutSectionsSourceInterface
+    {
+        $source = $this->createStub(CheckoutSectionsSourceInterface::class);
+        $source->method('hasSections')->willReturn($hasSections);
+        return $source;
     }
 
     public function testAGuestOrderWithoutCheckoutAttributesIsLeftAlone(): void

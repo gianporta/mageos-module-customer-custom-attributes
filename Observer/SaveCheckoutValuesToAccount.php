@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace MageOS\CustomerCustomAttributes\Observer;
 
+use MageOS\CustomerCustomAttributes\Model\Checkout\CheckoutSections;
 use MageOS\CustomerCustomAttributes\Model\Checkout\CustomerCheckoutAttributes;
 use MageOS\CustomerCustomAttributes\Model\CustomerAttributeProvider;
 use MageOS\CustomerCustomAttributes\Service\AccountSaveDecider;
@@ -15,15 +16,13 @@ use MageOS\CustomerCustomAttributes\Service\ValidateRulesBuilder;
 use MageOS\CustomerCustomAttributes\Service\ValueNormalizer;
 use Magento\Customer\Model\CustomerFactory;
 use Magento\Customer\Model\ResourceModel\Customer as CustomerResource;
-use Magento\Framework\App\Area;
-use Magento\Framework\App\State;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
-use Magento\Framework\Exception\LocalizedException;
 use Psr\Log\LoggerInterface;
 
 /**
- * Event sales_model_service_quote_submit_success: a logged-in customer placed an order in the storefront checkout. The values typed
+ * Event sales_model_service_quote_submit_success: a logged-in customer placed an order in a storefront checkout that shows the
+ * customer attribute sections (Model\Checkout\CheckoutSections). The values typed
  * in the checkout sections of the attributes set to "Also Save to Customer Account" are copied to the account (AccountSaveDecider
  * decides which). Only those attributes are written, one at a time, without the full customer save: that would also validate every
  * other required attribute of the customer, and a customer without one could not be saved. The customer grid row is refreshed.
@@ -40,7 +39,7 @@ class SaveCheckoutValuesToAccount implements ObserverInterface
         private readonly ValueNormalizer $normalizer,
         private readonly CustomerFactory $customerFactory,
         private readonly CustomerResource $customerResource,
-        private readonly State $appState,
+        private readonly CheckoutSections $checkoutSections,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -49,8 +48,8 @@ class SaveCheckoutValuesToAccount implements ObserverInterface
     {
         $quote = $observer->getEvent()->getQuote();
         $customerId = $quote ? (int) $quote->getCustomerId() : 0;
-        if ($customerId <= 0 || !$this->isStorefront()) {
-            return; // guests and the admin order create page are not covered
+        if ($customerId <= 0 || !$this->checkoutSections->hasSections($quote)) {
+            return; // guests, the admin order create page and checkouts without the sections are not covered
         }
         try {
             $attributes = $this->attributeProvider->getUserDefined();
@@ -87,15 +86,6 @@ class SaveCheckoutValuesToAccount implements ObserverInterface
             $customer->reindex();
         } catch (\Throwable $e) {
             $this->logger->error(sprintf('The checkout values could not be saved to customer %d: %s', $customerId, $e->getMessage()));
-        }
-    }
-
-    private function isStorefront(): bool
-    {
-        try {
-            return $this->appState->getAreaCode() === Area::AREA_FRONTEND;
-        } catch (LocalizedException) {
-            return false;
         }
     }
 }
