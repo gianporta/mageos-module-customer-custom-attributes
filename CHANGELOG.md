@@ -7,6 +7,8 @@ For what the module does, see the [user guide](docs/guide/README.md).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-07
+
 ### Added
 - **Shown in** column in the attribute grids: the storefront forms of every attribute (account forms in bold, "+N other" for forms of
   other modules, "Admin only" for none).

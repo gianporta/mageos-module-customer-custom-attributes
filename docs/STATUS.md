@@ -1,6 +1,6 @@
 # Status
 
-Version 0.1.0 (initial version), feature-complete; open work is testing and release housekeeping. The verified and open test cases are
+Version 0.1.1, feature-complete; open work is testing and release housekeeping. The verified and open test cases are
 listed one by one in [TESTING.md](TESTING.md); the code map is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Implemented

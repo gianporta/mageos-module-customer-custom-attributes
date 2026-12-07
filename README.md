@@ -3,7 +3,7 @@
 Open-source custom **customer** and **customer address** attributes for Magento Open Source and Mage-OS, built
 **Hyvä Theme and Hyvä Checkout first**.
 
-> Version 0.1.0: initial version. See [docs/STATUS.md](docs/STATUS.md) for what is built and verified and the [user guide](docs/guide/README.md).
+> Version 0.1.1. See [docs/STATUS.md](docs/STATUS.md) for what is built and verified and the [user guide](docs/guide/README.md).
 
 ## Goal
 
